@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>我十八岁，是你太奶奶 · Demo</title>
+  <style>
+:root {
+  --paper: #fbf4e6;
+  --paper2: #f3e6cc;
+  --wood: #6b4226;
+  --ink: #33261b;
+  --muted: #8a7560;
+  --red: #b91c1c;
+  --red2: #7f1d1d;
+  --gold: #d4a017;
+  --gold2: #fcd34d;
+  --line: #e4d3b3;
+  --ok: #15803d;
+  --radius: 14px;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: #2a1d14; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+#app {
+  position: relative; max-width: 440px; height: 100dvh; margin: 0 auto; overflow: hidden;
+  background: var(--paper) repeating-linear-gradient(0deg, transparent 0 31px, rgba(107, 66, 38, .035) 31px 32px);
+  display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0, 0, 0, .5);
+}
+.hide { display: none !important; }
+#view { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+
+/* HUD */
+#hud { background: linear-gradient(180deg, var(--wood), #4a2c18); color: #fdf2dc; padding: 8px 12px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
+.hud-row { display: flex; align-items: center; gap: 10px; }
+.hud-row.stats { justify-content: space-between; font-size: 13px; margin-top: 4px; opacity: .95; }
+.hud-row .wk { font-size: 16px; }
+.ap { display: inline-flex; gap: 4px; }
+.ap i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--gold2); }
+.ap i.on { background: var(--gold2); }
+.abacus { margin-left: auto; font-size: 13px; }
+.abacus .g { color: var(--gold2); font-style: normal; font-weight: 700; }
+.abacus .r { color: #fca5a5; font-style: normal; font-weight: 700; }
+.gear { background: none; border: 0; font-size: 18px; padding: 4px; }
+.warn { color: #fca5a5; }
+
+/* 底部标签 */
+#tabs { display: flex; background: #fffaf0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+#tabs button { flex: 1; background: none; border: 0; padding: 6px 0 8px; font-size: 11px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+#tabs button span { font-size: 19px; }
+#tabs button.on { color: var(--red); font-weight: 600; }
+
+/* 通用 */
+.btn { background: #fffaf0; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 44px; font-weight: 600; }
+.btn:disabled { opacity: .45; }
+.btn.primary { background: linear-gradient(180deg, #c62828, var(--red2)); color: #fff7ed; border-color: var(--red2); }
+.btn.big { width: 100%; font-size: 17px; padding: 14px; }
+.btn.sm { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.row .btn { flex: 1; }
+.muted { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.pad { padding: 0 2px; }
+.page-h { font-size: 17px; font-weight: 700; margin: 2px 0 10px; }
+.av { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: color-mix(in srgb, var(--c) 18%, #fff); border: 2px solid var(--c); color: var(--c); font-weight: 800; }
+.av-sm { width: 32px; height: 32px; font-size: 17px; }
+.av-lg { width: 60px; height: 60px; font-size: 34px; }
+
+#overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
+.layer { position: absolute; inset: 0; pointer-events: auto; }
+.modal { background: rgba(30, 18, 10, .55); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.card { background: var(--paper); border-radius: var(--radius); padding: 16px; width: 100%; max-height: 92%; overflow-y: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+.card.tall { max-height: 96%; }
+.card h3 { margin: 0 0 10px; }
+#toast { position: absolute; left: 50%; bottom: 84px; transform: translate(-50%, 20px); background: rgba(40, 25, 15, .92); color: #fff7ed; padding: 9px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; max-width: 90%; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 标题页 */
+.title-screen { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 20px; }
+.title-abacus { font-size: 64px; animation: float 3s ease-in-out infinite; }
+.title-screen h1 { font-size: 38px; line-height: 1.25; margin: 6px 0; color: var(--red2); letter-spacing: 2px; text-shadow: 2px 2px 0 var(--gold2); }
+.sub { color: var(--wood); line-height: 1.7; }
+.title-btns { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.demo-note { font-size: 12px; color: var(--muted); margin-top: 18px; }
+@keyframes float { 50% { transform: translateY(-8px) rotate(-4deg); } }
+
+/* 剧情 */
+.vn { background: linear-gradient(180deg, rgba(40, 24, 12, .25), rgba(40, 24, 12, .75)); display: flex; flex-direction: column; justify-content: flex-end; }
+.vn-stage { flex: 1; position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.vn-loc { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; background: rgba(20, 12, 6, .6); color: #f5e8d0; font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: 1px; }
+.vn-loc:empty { display: none; }
+.vn-por { display: flex; flex-direction: column; align-items: center; margin-bottom: -18px; animation: fadein .3s; }
+.por-av { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; font-size: 110px; color: var(--c); font-weight: 900; background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, #fff) 0 55%, color-mix(in srgb, var(--c) 60%, #fff) 56% 100%); box-shadow: 0 12px 30px rgba(0, 0, 0, .35); border: 4px solid #fff7ed; }
+.por-name { margin-top: -14px; background: var(--c); color: #fff; font-weight: 800; padding: 3px 14px; border-radius: 999px; font-size: 14px; z-index: 1; }
+.boss-tag { margin-left: 6px; background: var(--red); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 4px; vertical-align: 2px; }
+.vn-box { margin: 12px; margin-bottom: max(16px, env(safe-area-inset-bottom)); background: var(--paper); border: 2px solid var(--wood); border-radius: 16px; padding: 14px 16px 26px; min-height: 140px; position: relative; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.vn-box.narr { background: #2b1d13; color: #f5e8d0; border-color: #5c3d26; }
+.vn-box.inner { background: #fff1f2; border-color: var(--red); }
+.vn-box.inner .vn-name { color: var(--red); }
+.vn-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.vn-name { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.vn-role { font-size: 11px; color: var(--muted); }
+.vn-text { font-size: 16px; line-height: 1.7; white-space: pre-wrap; }
+.vn-next { position: absolute; right: 14px; bottom: 6px; font-size: 12px; color: var(--muted); animation: blink 1s infinite; }
+.vn-box.choice { display: flex; flex-direction: column; gap: 8px; }
+.choice-btn { text-align: left; }
+@keyframes blink { 50% { opacity: .2; } }
+.title-card { background: #120b06; color: var(--gold2); display: grid; place-items: center; font-size: 24px; font-weight: 800; letter-spacing: 4px; animation: fadein .4s; }
+.title-card.out { opacity: 0; transition: .25s; }
+.fx-dark { background: #000; animation: fadein .5s; }
+@keyframes fadein { from { opacity: 0; } }
+
+/* 密码 */
+.pw { width: 100%; font-size: 26px; letter-spacing: 6px; text-align: center; padding: 10px; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+.pw-msg { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* 名场面 */
+.scene-layer { background: rgba(15, 5, 5, .85); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+.scene-layer .row { width: 100%; max-width: 320px; }
+.scene-flash { color: var(--gold2); font-size: 15px; letter-spacing: 8px; font-weight: 800; margin-bottom: 10px; animation: pop .5s; }
+.boom .poster { animation: pop .55s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+.poster { width: 100%; max-width: 300px; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; position: relative; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: radial-gradient(circle at 50% 30%, #ef4444, transparent 60%), linear-gradient(180deg, var(--red2), var(--red) 55%, #450a0a); color: #fff7ed; box-shadow: 0 0 0 3px var(--gold), 0 20px 50px rgba(0, 0, 0, .6); }
+.poster-ep { color: var(--gold2); font-weight: 800; letter-spacing: 2px; font-size: 13px; }
+.poster-av { font-size: 84px; margin: 18px 0 6px; position: relative; }
+.poster-tn { position: absolute; right: -30px; bottom: 4px; font-size: 22px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--gold2); color: var(--red2); font-weight: 900; }
+.poster-line { font-size: 30px; font-weight: 900; line-height: 1.35; white-space: pre-line; margin: auto 0; text-shadow: 3px 3px 0 #450a0a, 0 0 18px rgba(252, 211, 77, .5); }
+.poster-tag { background: var(--gold2); color: var(--red2); font-weight: 800; font-size: 12px; padding: 6px 8px; border-radius: 6px; margin-top: 10px; }
+.poster-brand { font-size: 11px; opacity: .7; margin-top: 8px; }
+
+/* 训话 */
+.lecture { background: linear-gradient(180deg, #3b2314, #1f130b); color: #fdf2dc; display: flex; flex-direction: column; padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.lec-title { text-align: center; font-size: 13px; color: var(--gold2); letter-spacing: 2px; margin-bottom: 8px; }
+.lec-who { display: flex; gap: 12px; align-items: center; background: rgba(255, 255, 255, .06); border-radius: 14px; padding: 10px; }
+.lec-who > div:last-child { flex: 1; }
+.lec-name { font-weight: 800; font-size: 16px; }
+.lec-name small { font-weight: 400; color: #d6c3a5; }
+.shields { display: flex; gap: 6px; margin: 6px 0; font-size: 12px; }
+.shields span { padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); }
+.shields span.cur { background: rgba(252, 211, 77, .2); color: var(--gold2); }
+.shields span.broken { text-decoration: line-through; opacity: .6; }
+.bar { height: 8px; background: rgba(255, 255, 255, .12); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #ef4444); transition: width .4s; width: 0; }
+.round { font-size: 11px; color: #d6c3a5; }
+.lec-log { flex: 1; overflow-y: auto; padding: 10px 2px; display: flex; flex-direction: column; gap: 8px; }
+.ll { display: flex; gap: 8px; align-items: flex-end; animation: fadein .25s; }
+.ll .bub { background: #fdf2dc; color: var(--ink); padding: 8px 11px; border-radius: 14px 14px 14px 4px; max-width: 78%; font-size: 14px; line-height: 1.5; }
+.ll.me { justify-content: flex-end; }
+.ll.me .bub { background: #fecaca; border-radius: 14px 14px 4px 14px; }
+.ll.break .bub { background: var(--gold2); font-weight: 700; }
+.ll.sys { justify-content: center; font-size: 12px; color: #d6c3a5; text-align: center; }
+.ll.dmg { font-weight: 800; font-size: 14px; }
+.ll.dmg.hit { color: var(--gold2); }
+.ll.dmg.weak { color: #fca5a5; }
+.ex-box { display: flex; align-items: center; gap: 8px; margin: 4px 0; min-height: 30px; }
+.ex-tag { background: #fdf2dc; color: var(--red2); font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+.ex-desc { font-size: 12px; color: #d6c3a5; }
+.lec-hint { font-size: 13px; color: var(--gold2); min-height: 4px; margin-bottom: 4px; }
+.styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.styles.dim { opacity: .5; pointer-events: none; }
+.btn.style { background: #fdf2dc; border-color: #c9a46b; display: flex; flex-direction: column; align-items: center; padding: 8px; color: var(--ink); }
+.btn.style b { font-size: 16px; }
+.btn.style small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.btn.style.pulse { box-shadow: 0 0 0 3px var(--gold2); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(252, 211, 77, .4); } }
+.cards-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; align-items: center; }
+.cards-lbl { font-size: 11px; color: #d6c3a5; flex: none; }
+.pcard { flex: none; background: #fff7ed; color: var(--ink); border: 1.5px dashed #c9a46b; border-radius: 10px; padding: 5px 9px; font-size: 13px; display: flex; flex-direction: column; text-align: left; }
+.pcard small { font-size: 10px; color: var(--muted); }
+.pcard.fit { border-style: solid; border-color: var(--gold); }
+.pcard.sel { background: var(--gold2); border-color: var(--red); }
+.pcard.static { width: 100%; flex: auto; margin-top: 6px; }
+.btn.free { margin-top: 8px; background: transparent; color: var(--gold2); border: 1.5px dashed var(--gold); min-height: 38px; }
+.lec-result { position: absolute; left: 16px; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-radius: 16px; padding: 16px; text-align: center; animation: pop .4s; border: 3px solid var(--gold); }
+.lec-result h3 { margin: 0 0 6px; font-size: 20px; }
+.lec-result.lose { border-color: #6b7280; }
+.lec-result .btn { width: 100%; margin-top: 6px; }
+.lecture.shake { animation: shake .35s; }
+
+/* 家族群 */
+.chat-layer { background: #ede5d8; display: flex; flex-direction: column; }
+.chat-head { background: #f7f1e7; padding: 12px; padding-top: max(12px, env(safe-area-inset-top)); text-align: center; font-weight: 700; border-bottom: 1px solid #ddd2bf; }
+.chat-head small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); }
+.chat-list { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.chat-list.static { padding: 0; }
+.chat-layer > .btn { margin: 10px 14px; margin-bottom: max(12px, env(safe-area-inset-bottom)); }
+.cm { display: flex; gap: 8px; align-items: flex-start; animation: fadein .25s; }
+.cm.me { flex-direction: row-reverse; }
+.cm.me > div { display: flex; flex-direction: column; align-items: flex-end; }
+.cm-name { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.cm-bub { background: #fff; padding: 8px 11px; border-radius: 4px 12px 12px 12px; font-size: 14px; line-height: 1.5; max-width: 260px; word-break: break-word; }
+.cm.me .cm-bub { background: #a7e17f; border-radius: 12px 4px 12px 12px; }
+.cm.sys { justify-content: center; font-size: 12px; color: var(--muted); background: rgba(0, 0, 0, .05); border-radius: 6px; padding: 3px 8px; align-self: center; }
+.cm-week { text-align: center; font-size: 12px; color: var(--muted); margin: 4px 0; }
+
+/* 老宅 */
+.home-top { background: #fffaf0; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; }
+.home-hint { font-size: 14px; line-height: 1.5; color: var(--wood); }
+.house { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-top: 10px; }
+.house-kid { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--muted); gap: 2px; }
+.house-kid.ok span { color: var(--ok); font-weight: 700; }
+.house-kid.ok .av { box-shadow: 0 0 0 2px var(--gold2); }
+.act-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.act { background: #fffaf0; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; }
+.act:disabled { opacity: .4; }
+.act.locked { opacity: .55; }
+.act-i { font-size: 26px; }
+.act b { font-size: 14px; }
+.act small { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.3; }
+.my-cards { margin-top: 14px; }
+.my-cards h4 { margin: 0; font-size: 14px; }
+.spy-note { margin-top: 10px; font-size: 13px; color: var(--wood); background: #fff7e0; padding: 8px 10px; border-radius: 10px; }
+.btn.dinner { margin-top: 16px; display: flex; flex-direction: column; align-items: center; }
+.btn.dinner small { font-size: 12px; font-weight: 400; opacity: .85; }
+
+/* 选人 */
+.pick-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.pick { display: flex; gap: 10px; align-items: center; background: #fffaf0; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: left; min-height: 52px; }
+.pick b { display: block; font-size: 15px; }
+.pick small { font-size: 12px; color: var(--muted); }
+.pick b small { font-weight: 400; }
+.tps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tp { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 13px; min-height: 32px; }
+.tp.hot { border-color: var(--red); color: var(--red); font-weight: 700; }
+.tp.locked { opacity: .55; }
+.card > .btn { width: 100%; }
+
+/* 验牌 */
+.ledger { background: rgba(30, 18, 10, .6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.lg-card { background: #fffdf5; }
+.lg-sub { font-size: 13px; color: var(--muted); }
+.lg-timer { font-size: 22px; font-weight: 800; text-align: center; margin: 6px 0; }
+.lg-timer.low { color: var(--red); animation: blink .6s infinite; }
+.lg-rows { display: flex; flex-direction: column; border: 1.5px solid #c9a46b; border-radius: 8px; overflow: hidden; background: repeating-linear-gradient(180deg, #fffdf5 0 50px, #fbf3df 50px 100px); }
+.lg-row { display: grid; grid-template-columns: 46px 1fr auto; gap: 6px; align-items: center; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #ecdcb9; padding: 8px; font-size: 13px; min-height: 50px; font-family: "Songti SC", serif; }
+.lg-row small { display: block; font-size: 11px; color: var(--muted); }
+.lg-row b { font-variant-numeric: tabular-nums; }
+.lg-row em { grid-column: 1 / -1; font-style: normal; color: var(--red); font-weight: 700; font-size: 12px; }
+.lg-row.found { background: #fee2e2; }
+.lg-row.wrong { animation: shake .35s; background: #e5e7eb; }
+.lg-row.hinted { box-shadow: inset 0 0 0 2px var(--gold); }
+.lg-msg { font-size: 13px; color: var(--muted); margin: 8px 0; text-align: center; }
+.lg-card > .btn { width: 100%; margin-top: 4px; }
+
+/* 结算 */
+.settle { display: flex; flex-direction: column; gap: 8px; }
+.st-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.st-row b.pos { color: var(--ok); white-space: nowrap; }
+.st-row b.neg { color: var(--red); white-space: nowrap; }
+.st-sum { margin: 12px 0; font-weight: 700; text-align: center; }
+
+/* 族谱 */
+.gen { margin: 14px 0 6px; font-size: 13px; color: var(--wood); }
+.tree-card { display: flex; gap: 10px; background: #fffaf0; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
+.tree-card.ok { border-color: var(--gold); }
+.tc-body { flex: 1; min-width: 0; }
+.tc-h { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.tc-h small { color: var(--muted); font-size: 11px; }
+.badge { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f3e6cc; }
+.b-心虚 { background: #fef3c7; color: #92400e; }
+.b-已理顺 { background: #dcfce7; color: var(--ok); font-weight: 700; }
+.tc-intro { font-size: 12px; color: var(--muted); margin: 3px 0; }
+.meters { display: flex; gap: 10px; font-size: 11px; }
+.meters label { flex: 1; display: flex; align-items: center; gap: 4px; }
+.meter { flex: 1; height: 6px; background: #eadbc0; border-radius: 99px; overflow: hidden; }
+.meter i { display: block; height: 100%; }
+.meter.fav i { background: #e11d48; }
+.meter.grudge i { background: #57534e; }
+.tc-secret { font-size: 12px; margin-top: 4px; }
+
+/* 集团 */
+.biz-card { background: #fffaf0; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; }
+.biz-card.locked { opacity: .6; display: flex; justify-content: space-between; }
+.biz-h { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.biz-card select { font: inherit; padding: 6px; border-radius: 8px; border: 1.5px solid var(--line); background: #fff; min-height: 38px; }
+.warn-t { color: var(--red); font-size: 12px; margin: 8px 0 0; }
+
+/* 名场面册 */
+.scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.scene-slot { aspect-ratio: 3 / 4; border-radius: 12px; border: 2px dashed var(--line); background: #f5ead4; color: var(--muted); font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; }
+.scene-slot.got { background: linear-gradient(180deg, var(--red2), var(--red)); color: #fff7ed; border: 2px solid var(--gold); font-size: 16px; }
+.scene-slot small { font-weight: 400; font-size: 11px; opacity: .8; }
+
+/* 存档 */
+.slots { display: flex; flex-direction: column; gap: 8px; }
+.slot { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+.slot span { flex: 1; }
+
+/* 结束 */
+.end { text-align: center; padding: 10px 4px; }
+.end h2 { color: var(--red2); margin: 8px 0; }
+.end-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0; }
+.end-stats div { background: #fffaf0; border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; }
+.end-stats b { font-size: 15px; }
+.end-stats small { font-size: 11px; color: var(--muted); }
+.next-ch { text-align: left; background: #2b1d13; color: #f5e8d0; border-radius: 14px; padding: 12px 14px; margin-top: 14px; }
+.next-ch h4 { margin: 0 0 6px; color: var(--gold2); }
+.next-ch p { margin: 0; font-size: 13px; line-height: 1.7; }
+
+textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; resize: none; }
+
+/* ---------- 美术 ---------- */
+.av.has-img { overflow: hidden; background: #f3e6cc; }
+.av.has-img img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transform: scale(1.35); transform-origin: 50% 18%; }
+.vn.has-bg { background-size: cover; background-position: center; }
+.vn.has-bg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 12, 6, .05) 40%, rgba(20, 12, 6, .55)); pointer-events: none; }
+.vn > * { position: relative; }
+.por-img { height: min(62vh, 520px); max-width: 100%; object-fit: contain; object-position: bottom; margin-bottom: -10px; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45)); }
+.vn-por:has(.por-img) .por-name { margin-top: -26px; }
+.lecture.has-bg { background-size: cover; background-position: center; }
+.lecture > *:not(.lec-result):not(.lec-por) { position: relative; z-index: 1; }
+.lecture > .lec-result { z-index: 2; }
+.lecture > .lec-por { position: absolute; right: -60px; top: 70px; height: 62%; opacity: .32; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.lecture.shake > .lec-por { opacity: .55; }
+.home-top.has-bg { background-size: cover; background-position: center 60%; padding-top: 110px; position: relative; overflow: hidden; }
+.home-top.has-bg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(255, 250, 240, .96) 62%); }
+.home-top > * { position: relative; }
+.title-key { width: 100%; max-width: 300px; border-radius: 16px; box-shadow: 0 0 0 3px var(--gold), 0 14px 30px rgba(0, 0, 0, .3); }
+.poster-art { position: relative; width: 100%; height: 46%; margin-top: 8px; }
+.poster-art img { position: absolute; bottom: 0; object-fit: contain; object-position: bottom; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.poster-art .pa-kid { left: -6%; height: 100%; width: 62%; filter: saturate(.9); }
+.poster-art .pa-tn { right: -6%; height: 108%; width: 62%; }
+
+.choice-btn.off { opacity: .55; display: flex; flex-direction: column; align-items: flex-start; }
+.choice-btn small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.end-key { width: 100%; height: 180px; object-fit: cover; object-position: 50% 42%; border-radius: 14px; box-shadow: 0 0 0 2px var(--gold); }
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <header id="hud" class="hide"></header>
+    <main id="view"></main>
+    <nav id="tabs" class="hide"></nav>
+    <div id="overlay"></div>
+    <div id="toast" role="status"></div>
+  </div>
+  <script>
+window.ART_READY = {"por_tn": "por_tn.webp", "por_tn_old": "por_tn_old.webp", "por_zb": "por_zb.webp", "por_sy": "por_sy.webp", "por_mq": "por_mq.webp", "por_qh": "por_qh.webp", "por_qy": "por_qy.webp", "por_qm": "por_qm.webp", "por_wzh": "por_wzh.webp", "por_zx": "por_zx.webp", "por_tt": "por_tt.webp", "bg_hall": "bg_hall.jpg", "bg_bedroom": "bg_bedroom.jpg", "bg_study": "bg_study.jpg", "bg_kitchen": "bg_kitchen.jpg", "bg_house": "bg_house.jpg", "bg_dinner": "bg_dinner.jpg", "bg_milktea": "bg_milktea.jpg", "key_title": "key_title.jpg"};
+
+/* 《我十八岁，是你太奶奶》demo —— 剧本与数值数据 */
+window.DATA = (function () {
+  const EXCUSES = {
+    甩锅: { icon: '🍳', desc: '把错推给别人' },
+    卖惨: { icon: '😭', desc: '装可怜博同情' },
+    装傻: { icon: '🤪', desc: '假装什么都不知道' },
+    画饼: { icon: '🫓', desc: '用大饼糊弄你' },
+    反咬: { icon: '🐍', desc: '反过来攻击你' },
+  };
+
+  const STYLES = {
+    慈爱: { icon: '🍵', desc: '以柔克刚' },
+    雷霆: { icon: '⚡', desc: '当场镇住' },
+    阴阳: { icon: '🎭', desc: '阴阳怪气' },
+    摆烂: { icon: '🛋️', desc: '以退为进' },
+  };
+
+  // 克制表：COUNTER[借口] = { 方式: 'hit' | 'weak' }，未列出的为普通
+  const COUNTER = {
+    甩锅: { 阴阳: 'hit', 慈爱: 'weak' },
+    卖惨: { 慈爱: 'hit', 雷霆: 'weak' },
+    装傻: { 雷霆: 'hit', 摆烂: 'weak' },
+    画饼: { 摆烂: 'hit' },
+    反咬: { 摆烂: 'hit', 慈爱: 'weak' },
+  };
+
+  const TAITAI_LINES = {
+    慈爱: ['乖，跟太奶奶说实话，太奶奶不怪你。', '你小时候发烧，是我抱着你跑了三条街。现在，跟我说实话。', '孩子，累了吧？坐下，慢慢说。'],
+    雷霆: ['{n}！站直了！', '放肆！在我面前也敢糊弄？', '我数到三。一——'],
+    阴阳: ['哟，那可真是太巧了。', '不愧是我姜家的人，甩锅都甩得这么有创意。', '厉害啊，我卖了四十年酱鸭，都没见过这么会说的。'],
+    摆烂: ['行，你说得对。你接着说。', '好好好，那你说，钱呢？', '嗯，然后呢？太奶奶听着呢。'],
+  };
+
+  const CHARS = {
+    tn: { name: '姜照雪', short: '太奶奶', avatar: '雪', color: '#c2410c', role: '主角 · 100 岁（身体 18 岁）' },
+    zb: { name: '钟伯', short: '钟伯', avatar: '🎩', color: '#57534e', role: '老管家 · 78 岁' },
+    sy: {
+      name: '姜守业', short: '守业', avatar: '🧓', color: '#a16207', gen: 1, age: 72, role: '大儿子 · 挂名董事长',
+      intro: '和事佬，怕老婆。口头禅「大家别吵，吃蛋糕」。', secret: '偷偷在老店后厨练了三十年酱鸭。', skill: { biz: 6, fit: 'shop' },
+      pool: ['装傻', '卖惨'],
+      excuse: { 装傻: ['妈，这事……我真不清楚啊。', '集团的事都是美琴在管，我就签个字。'], 卖惨: ['妈，我七十二了，您就别让我操心了。', '我这个董事长，当得也不容易啊……'] },
+      react: { hit: ['（擦汗）妈，您别这么看着我……', '我、我说还不行吗……'], normal: ['唉……', '妈，您消消气。'], weak: ['妈，您这样我心脏受不了。', '（捂胸口）哎哟……'] },
+      break: ['（声音变小）其实……我也知道集团不对劲。', '妈，我这辈子，就想做一件事——回老店做酱鸭。'],
+      lose: '大家别吵，吃蛋糕，吃蛋糕。',
+      talk: ['妈，您变年轻了，我……我反而不知道该怎么跟您说话了。', '小时候您收摊回来，身上都是酱香味。我到现在都记得。', '（他搓着手，欲言又止）'],
+    },
+    mq: {
+      name: '柳美琴', short: '美琴', avatar: '💎', color: '#db2777', gen: 1, age: 70, role: '大儿媳 · 集团财务总监', guard: 10,
+      intro: '表面最孝顺，滴水不漏。', secret: '？？？（需要调查）',
+      pool: ['反咬', '卖惨', '装傻'],
+      excuse: { 反咬: ['妈，您刚回来，很多情况不了解，别被人挑拨了。', '您这么问，是不信任我这个儿媳妇？'], 卖惨: ['我嫁进姜家四十年，没功劳也有苦劳啊。', '妈，我天天加班到半夜，就为了这个家。'], 装傻: ['账？账都是审计过的呀。', '妈，您说的这些我都不知道呢。'] },
+      react: { hit: ['（笑容僵了一下）妈说笑了。', '……妈，您这是什么意思？'], normal: ['（微笑）妈说得对。', '妈，喝口茶。'], weak: ['（眼眶一红）我在这个家，到底算什么……', '妈，您是不是嫌我了？'] },
+      break: ['（放下茶杯）妈，有些话，我们改天单独聊。', '……'],
+      lose: '妈，您累了，早点休息。',
+      talk: ['妈，您喜欢的燕窝，我让厨房炖着呢。', '妈，集团的事您别操心，有我呢。', '（她笑得很得体，但一句真话都没说）'],
+    },
+    qh: {
+      name: '姜启航', short: '启航', avatar: '👔', color: '#7c3aed', gen: 2, age: 45, role: '长孙 · 集团 CEO',
+      intro: 'PPT 战神，满嘴「赋能、抓手、闭环」。', secret: '元宇宙和 AI 项目亏了 3 亿。', skill: { biz: 4, fit: 'deal' },
+      pool: ['画饼', '甩锅', '反咬'],
+      excuse: { 画饼: ['奶奶，明年我们一定上市！', '我们正在打造全新的增长飞轮！'], 甩锅: ['是市场环境不好。', '是团队执行力不够。'], 反咬: ['奶奶，您那一套已经过时了。', '您又不懂互联网。'] },
+      react: { hit: ['这个……我们可以拉个会对齐一下。', '（领带有点紧）奶奶，这个数据口径不一样……'], normal: ['奶奶，您听我解释。', '这个问题我们内部复盘过了。'], weak: ['奶奶，您这样不利于团队士气。', '（冷笑）随便吧。'] },
+      break: ['……亏了。亏了三个亿。', '我只是……想证明我不比太爷爷差。'],
+      lose: '奶奶，下周董事会上见。',
+      talk: ['奶奶，我最近在研究 AI 酱鸭，您要不要听一下我的 PPT？', '您知道吗，我做的每个项目，爸都没夸过我一句。', '（他看了一眼手机，一直在回消息）'],
+    },
+    qy: {
+      name: '姜启月', short: '启月', avatar: '📦', color: '#0d9488', gen: 2, age: 42, role: '孙女 · 被发配管仓库',
+      intro: '不爱说话，总说「我没事」。', secret: '偷偷写了一份集团改革方案。', skill: { biz: 9, fit: 'tech' },
+      pool: ['卖惨', '装傻'],
+      excuse: { 卖惨: ['我没事，真的。', '仓库挺好的，安静。'], 装傻: ['集团的事，轮不到我说话。', '我不太清楚。'] },
+      react: { hit: ['……奶奶，您真的想听？', '（抬起头）'], normal: ['嗯。', '我知道了。'], weak: ['（低下头，不说话了）', '我就知道。'] },
+      break: ['奶奶……我做了一份方案，三年了，没人看过。', '我不是没想法，是没人让我说。'],
+      lose: '奶奶，我回仓库了。',
+      talk: ['仓库里有您当年用过的三轮车，我一直擦着。', '奶奶，您年轻的时候，也有人说您一个女人做不成生意吗？', '（她犹豫了很久，什么也没说）'],
+    },
+    qm: {
+      name: '姜启美', short: '启美', avatar: '🌸', color: '#e879a6', gen: 2, age: 38, role: '二孙女 · 全职太太',
+      intro: '恋爱脑，「志豪说……」', secret: '？？？', skill: { biz: 5, fit: 'hotel' },
+      pool: ['卖惨', '反咬'],
+      excuse: { 卖惨: ['奶奶，我过得已经很难了……', '志豪他压力也很大的。'], 反咬: ['你们就是看不起志豪！', '奶奶，您根本不懂爱情。'] },
+      react: { hit: ['……可是……', '（咬嘴唇）'], normal: ['奶奶……', '嗯。'], weak: ['（哭了）你们都欺负我！', '我要告诉志豪！'] },
+      break: ['其实……志豪最近总让我签一些东西。', '奶奶，我是不是很傻？'],
+      lose: '我去找志豪了。',
+      talk: ['奶奶，您看我新做的指甲，好看吗？', '我年轻的时候学过设计，后来结婚就没再碰了。', '（她在给吴志豪发消息）'],
+    },
+    wzh: {
+      name: '吴志豪', short: '志豪', avatar: '🕶️', color: '#64748b', gen: 2, age: 40, role: '孙女婿 · 「创业者」',
+      intro: '凤凰男，管启美要钱「创业」。', secret: '？？？', skill: { biz: 2, fit: 'none' },
+      pool: ['甩锅', '画饼'],
+      excuse: { 甩锅: ['都是合伙人坑我！', '是启美让我投的。'], 画饼: ['奶奶，这个项目下个月就回本了！', '我这次的赛道绝对风口！'] },
+      react: { hit: ['（冷汗）奶奶，误会，都是误会。', '……'], normal: ['奶奶说得对，说得对。', '是是是。'], weak: ['您这是看不起我们农村人！', '启美，你看奶奶！'] },
+      break: ['我……我欠了点钱。', '奶奶，就这一次，再借我一次……'],
+      lose: '那我先走了，公司还有事。',
+      talk: ['奶奶，我最近在做一个区块链酱鸭项目，您要不要投点？', '奶奶您这皮肤，用的什么护肤品？我代理一下。', '（他一直在看你的手镯）'],
+    },
+    zx: {
+      name: '姜子轩', short: '子轩', avatar: '😎', color: '#2563eb', gen: 3, age: 22, role: '曾孙 · 富三代 · 网红梦',
+      intro: '开跑车，「我爸是姜启航」。', secret: '其实想当美食博主，手机里存了 200 条做菜视频。', skill: { biz: 3, fit: 'shop' },
+      pool: ['甩锅', '装傻', '反咬'],
+      excuse: { 甩锅: ['又不是我的错！', '是我爸让我干的！'], 装傻: ['啊？有这回事？', '我啥也不知道啊。'], 反咬: ['您一百岁了，懂什么啊！', '家人们，看看这个老古董！'] },
+      react: { hit: ['（腿软）你、你怎么知道……', '太、太奶……'], normal: ['切。', '那又怎样？'], weak: ['哈？就这？', '（翻白眼）'] },
+      break: ['好吧……是我的错。', '太奶，我错了！别告诉我爸！'],
+      lose: '略略略，我走了。',
+      talk: ['太奶，你真的是我太奶？那你能给我讲讲我爷爷小时候的糗事吗？', '其实……我想当美食博主，不想当富三代。', '太奶，我开播的时候能不能拍你？你绝对会火。'],
+    },
+    tt: {
+      name: '姜糖糖', short: '糖糖', avatar: '🎧', color: '#d97706', gen: 3, age: 19, role: '曾孙女 · 海城大学大一',
+      intro: '痛包达人，戴着耳机，谁也不理。', secret: '？？？（第二章揭晓）',
+      pool: ['反咬', '卖惨'],
+      excuse: { 反咬: ['你们根本不懂我！', '凭什么管我？'], 卖惨: ['这个家里没人在乎我。', '我就想安安静静追个星。'] },
+      react: { hit: ['……哼。', '（摘下一只耳机）'], normal: ['哦。', '随便。'], weak: ['（把耳机戴回去）', '烦死了。'] },
+      break: ['……你真的是我太奶奶？那你会陪我去看漫展吗？', '其实我也挺想有人管管我的。'],
+      lose: '（戴上耳机走了）',
+      talk: ['你跟我差不多大，我叫你什么？太奶奶？还是……雪雪？', '这是我的痛包，里面都是我推。你不会懂的。', '（她戴着耳机，但悄悄把音量调小了）'],
+    },
+  };
+
+  // 训话话题
+  const TOPICS = {
+    tutorial: {
+      char: 'zx', title: '混进来的网红', tutorial: true,
+      seq: [
+        { ex: '甩锅', line: '是保安没拦住你，可不关我的事！' },
+        { ex: '装傻', line: '什么太奶奶？我太奶奶一百岁了好吗，你看着也就十八。' },
+        { ex: '反咬', line: '我知道了，你是来骗遗产的！家人们，现场抓骗子！' },
+        { ex: '甩锅', line: '……是、是我爸让我叫保安的！' },
+        { ex: '装傻', line: '我、我什么都不知道……' },
+      ],
+      hitLines: {
+        阴阳: '哟，保安没拦住？那你五岁尿在祠堂供桌上，也是保安没拦住？',
+        雷霆: '姜子轩！站直了！你出生那天，是我给你起的名字！',
+        摆烂: '行，你叫保安。正好让保安看看，你十二岁偷开你爷爷的车，撞了谁家的狗。',
+      },
+      win: 'imtaitai',
+    },
+    zx_car: {
+      char: 'zx', title: '跑车撞了外卖车', cards: ['dashcam'],
+      seq: [
+        { ex: '甩锅', line: '是那个外卖小哥自己闯红灯的！' },
+        { ex: '卖惨', line: '太奶奶，我也吓坏了，我的车灯都碎了……' },
+        { ex: '甩锅', line: '那车是我爸给我买的，要怪就怪他买太快的车！' },
+        { ex: '反咬', line: '您一百岁了，懂什么叫超跑吗？' },
+        { ex: '装傻', line: '啊？撞了吗？我以为是减速带。' },
+      ],
+      win: 'tricycle',
+    },
+    qh_meta: {
+      char: 'qh', title: '元宇宙酱鸭', cards: ['shredder', 'fakebook', 'qyplan'],
+      seq: [
+        { ex: '画饼', line: '奶奶，元宇宙酱鸭是未来！明年用户破亿，后年上市！' },
+        { ex: '甩锅', line: '亏损是因为市场教育不到位，用户还没跟上我们的认知。' },
+        { ex: '画饼', line: '我们正在打造酱鸭全链路数字化闭环，抓手已经找到了！' },
+        { ex: '反咬', line: '奶奶，您那套蹬三轮的经验，已经过时了。' },
+        { ex: '装傻', line: '三个亿？账上……账上不是我管的啊。' },
+      ],
+      hitLines: {
+        摆烂: '行，你说得对。那你给我讲讲，酱鸭在元宇宙里，谁吃？',
+        阴阳: '哟，市场教育不到位？我当年在码头卖酱鸭，可没给谁上过课。',
+        雷霆: '三个亿！我蹬三轮车，要蹬一万年！',
+      },
+      win: 'empower', boss: true, hp: 130,
+    },
+  };
+
+  // 通用话题（任何人都能训，奖励较低）
+  const GENERIC_TOPIC = { title: '最近表现', generic: true };
+
+  // 名场面
+  const SCENES = {
+    imtaitai: { title: '我是你太奶奶', line: '我十八岁，\n是你太奶奶。', ep: '第 1 集', tag: '豪门曾孙当场认亲，网红竟是百岁太奶奶', char: 'zx' },
+    tricycle: { title: '跑车不如三轮车', line: '我蹬三轮四十年，\n没撞过一个人。', ep: '第 3 集', tag: '富三代飙车撞外卖，太奶奶罚他送外卖', char: 'zx' },
+    empower: { title: '这叫赋能？', line: '这叫赋能？\n这叫败家！', ep: '第 9 集', tag: 'CEO 三亿打水漂，百岁太奶奶当场验牌', char: 'qh' },
+    teatime: { title: '这杯茶，我先不喝', line: '这杯茶，\n我先不喝。', ep: '第 5 集', tag: '豪门婆媳过招，一杯茶藏着三个亿', char: 'mq' },
+    iamit: { title: '我就是', line: '百岁老人长寿秘诀？\n我就是。', ep: '第 4 集', tag: '七旬儿子狂转养生文，百岁老妈群里亲自回复', char: 'sy' },
+    viral: { title: '家人们冲', line: '四十七年老店，\n一夜爆单。', ep: '第 7 集', tag: '富三代直播卖酱鸭，七旬爷爷掌勺火出圈', char: 'zx' },
+    kitchen: { title: '董事长去后厨', line: '姜家的董事长，\n可以下厨。', ep: '第 6 集', tag: '七旬董事长深夜后厨，竟藏三十年秘密', char: 'sy' },
+  };
+
+  // 把柄卡
+  const CARDS = {
+    dashcam: { name: '行车记录仪', icon: '📹', target: 'zx', desc: '画面里，子轩一边开车一边直播。' },
+    shredder: { name: '碎纸机', icon: '🗑️', target: 'qh', desc: '启航的秘书深夜销毁了一箱文件。' },
+    fakebook: { name: '科技部假账', icon: '📒', target: 'qh', desc: '「海城未来空间」成立三天，收了 880 万。' },
+    mqbro: { name: '娘家弟弟的公司', icon: '🏢', target: 'mq', desc: '美琴的弟弟名下，突然多了三家公司。（第三章关键线索）' },
+    tttalk: { name: '糖糖的小号', icon: '📱', target: 'tt', desc: '糖糖的小号签名：「想被人看见」。' },
+    qmsign: { name: '一份担保合同', icon: '📝', target: 'qm', desc: '启美包里有一份没签字的担保合同。' },
+    wzhdebt: { name: '催债短信', icon: '💸', target: 'wzh', desc: '「吴总，最后三天。」' },
+    qyplan: { name: '改革方案', icon: '📑', target: 'qy', desc: '仓库抽屉里，一份写满批注的方案。' },
+    syduck: { name: '酱鸭配方', icon: '🦆', target: 'sy', desc: '守业的笔记本上，记着三十年的酱鸭火候。' },
+  };
+  const SPY_RESULT = { qh: 'shredder', zx: 'dashcam', mq: 'mqbro', tt: 'tttalk', qm: 'qmsign', wzh: 'wzhdebt', qy: 'qyplan', sy: 'syduck' };
+
+  // 验牌账本：bad 为异常行下标
+  const LEDGERS = {
+    tech1: {
+      title: '姜氏科技 · 第三季度明细', unlock: 'qh_meta', reward: { card: 'fakebook' },
+      rows: [
+        ['07-03', '员工工资（38 人）', '工资代发', '¥1,140,000'],
+        ['07-15', '数字藏品开发费', '海城未来空间有限公司', '¥8,800,000'],
+        ['08-01', '办公室租金', '海城中心物业', '¥260,000'],
+        ['08-12', '团建（三亚）', '海城旅行社', '¥180,000'],
+        ['02-30', '服务器托管', '云端无限科技', '¥420,000'],
+        ['09-05', '咨询服务费', '海城会计事务所', '¥90,000'],
+      ],
+      bad: [1, 4], why: ['收款方成立仅 3 天', '2 月没有 30 号'],
+    },
+    shop1: {
+      title: '姜记老店 · 十月流水', unlock: 'shop', reward: { fund: 0.3 },
+      rows: [
+        ['10-01', '鸭子采购（800 只）', '城郊养殖场', '¥96,000'],
+        ['10-03', '酱料采购', '姜记自营', '¥12,000'],
+        ['10-08', '店面装修', '柳氏装饰工程', '¥3,000,000'],
+        ['10-15', '员工工资（6 人）', '工资代发', '¥42,000'],
+        ['10-20', '燃气费', '海城燃气', '¥3,600'],
+        ['10-25', '「品牌顾问费」', '柳氏装饰工程', '¥500,000'],
+      ],
+      bad: [2, 5], why: ['一家老店装修要 300 万？', '装修公司收「品牌顾问费」？'],
+    },
+  };
+
+  // 每周晨报：群聊 + 主事件
+  const WEEKS = {
+    1: {
+      chat: [
+        ['sy', '【转发】《百岁老人长寿的 10 个秘诀》'],
+        ['wzh', '爸，这个好！👍'],
+        ['zx', '家人们！！太奶奶变成小姑娘了！！我没疯！！'],
+        ['qh', '子轩，上班时间不要发群。'],
+        ['mq', '子轩是不是又熬夜了，妈给你炖汤。'],
+        ['tt', '？？？'],
+        ['zx', '[图片：太奶奶在吃早饭]'],
+        ['qm', '好漂亮的小姑娘，是哪家的孩子呀'],
+        ['tn', '是你太奶奶。'],
+        ['sys', '「姜照雪」拍了拍「姜启航」的项目账本'],
+        ['sys', '（群内沉默 3 分钟）'],
+        ['qh', '……奶奶好。'],
+      ],
+      event: 'car',
+    },
+    2: {
+      chat: [
+        ['qh', '【文件】元宇宙酱鸭_战略汇报_v38_最终版_真的最终版.pptx'],
+        ['wzh', '大哥牛！赋能！'],
+        ['qm', '志豪说得对 ❤️'],
+        ['zx', '我爸又开始了'],
+        ['sy', '大家别吵，吃蛋糕'],
+        ['tn', '启航，周三来书房，带上账本。'],
+        ['qh', '奶奶，PPT 比账本直观。'],
+        ['tn', '账本。'],
+      ],
+      event: 'meta',
+    },
+    3: {
+      chat: [
+        ['mq', '妈，明天下午我陪您喝茶，炖了燕窝 🥣'],
+        ['qm', '大嫂对奶奶真好～'],
+        ['wzh', '大嫂贤惠！'],
+        ['tt', '（撤回了一条消息）'],
+        ['zx', '糖糖你撤回了啥'],
+        ['tt', '没啥'],
+        ['sy', '我晚上……不回家吃饭了，你们别等我。'],
+      ],
+      event: 'tea',
+    },
+    4: {
+      chat: [
+        ['sy', '【转发】《百岁老人长寿的 10 个秘诀》第十条：心态年轻最重要！'],
+        ['wzh', '爸，这个转发了 38 次了 👍'],
+        ['qm', '收藏了～'],
+        ['zx', '爷爷，你这篇文章的主角现在就在我们群里'],
+        ['tt', '笑死'],
+        ['sy', '？'],
+      ],
+      event: 'longevity',
+    },
+    5: {
+      chat: [
+        ['qh', '【通知】科技部本周进行「数字化降本增效」，部分纸质文件统一销毁。'],
+        ['qm', '大哥好有魄力！'],
+        ['zx', '销毁啥？'],
+        ['qh', '与你无关。'],
+        ['zb', '太奶奶，今晚有件事，我得当面跟您说。'],
+      ],
+      event: 'secretary',
+    },
+    6: {
+      chat: [
+        ['sy', '下周……是老店开张四十七年。我想……办个小活动。'],
+        ['mq', '爸，老店那种小生意，就别折腾了吧。'],
+        ['zx', '等等，酱鸭？我能拍！我粉丝最近涨到五百了！'],
+        ['tt', '五百也叫粉丝？'],
+        ['tn', '办。'],
+      ],
+      event: 'anniv',
+    },
+    7: {
+      chat: [
+        ['qh', '下周日家宴我会准备一份完整汇报，请奶奶指正。'],
+        ['mq', '启航长大了 ❤️'],
+        ['qy', '奶奶，仓库那辆三轮车我修好了。'],
+        ['qm', '启月姐说话了！'],
+        ['zx', '启月姑姑居然在群里？？'],
+      ],
+      event: 'warehouse',
+    },
+    8: {
+      chat: [
+        ['zb', '各位，本周日家宴，太奶奶有话要说。全员到场。'],
+        ['qh', '奶奶，我周日有个很重要的会。'],
+        ['tn', '推了。'],
+        ['zx', '我爸要被训了 🍿'],
+        ['qh', '姜子轩！'],
+        ['mq', '启航，听奶奶的。（私聊：账我处理好了，你别乱说话）'],
+        ['sys', '⚠️ 柳美琴的私聊消息发错到了群里，已撤回'],
+        ['tn', '我看见了。'],
+      ],
+      event: 'boss',
+    },
+  };
+
+  // 剧情脚本。步骤：{ s: 角色, t: 台词 } / { narr } / { inner } / { choice: [{ t, go | fx }] } / { fx } / { scene } / { title }
+  const STORY = {
+    prologue1: [
+      { title: '序章 · 百岁寿宴', loc: '姜家老宅 · 宴会厅 · 夜', bg: 'bg_hall' },
+      { por: 'tn_old' },
+      { narr: '海城，姜家老宅。横幅上写着：「恭祝姜老太太百岁华诞」。' },
+      { narr: '一百岁的姜照雪坐在轮椅上，面前是一个三层的蛋糕。' },
+      { s: 'qh', t: '（举杯）祝奶奶福如东海！对了奶奶，集团的股份，您看是不是该……' },
+      { s: 'mq', t: '启航！今天是你奶奶的好日子。（压低声音）妈，遗嘱的事，律师明天来。' },
+      { s: 'wzh', t: '那个……我们家启美也是姜家的人，这个比例……' },
+      { s: 'zx', t: '（对着手机）家人们，我太奶奶百岁，礼物刷起来！' },
+      { s: 'tt', t: '……（戴着耳机）' },
+      { s: 'sy', t: '大家别吵，别吵，吃蛋糕，吃蛋糕。' },
+      { narr: '没有人看她。' },
+      { inner: '一百年。我蹬三轮车卖酱鸭的时候，他们还没出生。' },
+      { s: 'zb', t: '老太太，许个愿吧。' },
+      { inner: '再给我一次机会，把这个家理一理。这一次……也为自己活一回。' },
+      { fx: 'dark' },
+      { narr: '蜡烛熄灭。桌上的老算盘，有一颗珠子，微微亮了。' },
+      { narr: '她倒了下去。' },
+      { title: '第二天清晨', loc: '老宅 · 太奶奶卧室 · 清晨', bg: 'bg_bedroom' },
+      { por: 'tn' },
+      { narr: '镜子里，是一张十八岁的脸。' },
+      { s: 'tn', t: '……这是我？1944 年的我？' },
+      { narr: '门被一脚踹开。' },
+      { s: 'zx', t: '你谁啊？我太奶奶呢？保安！又是混进来蹭热度的网红吧？' },
+      { narr: '【教学】训话对决开始！看清对方的「借口类型」，用克制的方式打穿他的三层防线。' },
+      { lecture: 'tutorial' },
+    ],
+    prologue2: [
+      { title: '书房', loc: '老宅 · 书房', bg: 'bg_study' },
+      { narr: '钟伯捧着老算盘走进来，眼眶红了。' },
+      { s: 'zb', t: '太奶奶，您这脸……保养得也太好了。' },
+      { s: 'tn', t: '老钟，开保险柜。' },
+      { password: '19260603', hint: '提示：她出生的那天（1926 年 6 月 3 日）' },
+      { narr: '保险柜打开了。里面是家族章程，和一张泛黄的照片：码头，两个年轻人。' },
+      { s: 'zb', t: '章程第九条：「持老算盘者，可代行家主之权。」太奶奶，这个家，您还得再管一管。' },
+      { s: 'tn', t: '（拨了一下算盘）先查账。' },
+      { narr: '【老算盘】共 91 颗珠子。理顺一个子孙，亮一颗金珠；为自己做一件事，亮一颗红珠。' },
+      { narr: '第一章「我要验牌」开始。家族群「姜家相亲相爱一家人」有 99+ 条未读消息。' },
+    ],
+    car: [
+      { title: '突发：跑车撞了外卖车', loc: '海城大道 · 早上七点', bg: 'bg_house' },
+      { narr: '早上七点，海城大道。子轩的跑车撞上了一辆外卖电动车。外卖小哥擦伤了胳膊，人没事。' },
+      { s: 'zx', t: '太奶奶，赔点钱就行了嘛，我爸都是这么处理的。' },
+      { choice: [
+        { t: '赔钱了事（集团资金 −0.05 亿）', fx: 'car_pay' },
+        { t: '让子轩替小哥送一周外卖', fx: 'car_deliver' },
+        { t: '先放着，周日家宴再说（解锁训话话题）', fx: 'car_later' },
+      ] },
+    ],
+    car_deliver: [
+      { s: 'zx', t: '什么？！我送外卖？我两百万粉丝的……好吧，二百个粉丝。' },
+      { s: 'tn', t: '人家胳膊伤了，你替他跑一周。少一单，我就扣你一个月零花钱。' },
+      { narr: '子轩的怨气上升了，但人品也上升了。（周日家宴仍然可以训他）' },
+    ],
+    meta: [
+      { title: '元宇宙酱鸭', loc: '老宅 · 书房', bg: 'bg_study' },
+      { narr: '启航的 PPT 投在了书房的墙上。第一页写着：「酱鸭 × 元宇宙：开启万亿新赛道」。' },
+      { s: 'qh', t: '奶奶，我们为每一只酱鸭生成一个 NFT，用户在元宇宙里吃鸭，线下提货，打造全链路闭环！' },
+      { s: 'tn', t: '在元宇宙里吃鸭，饱吗？' },
+      { s: 'qh', t: '这个……是精神上的饱。' },
+      { s: 'tn', t: '花了多少钱？' },
+      { s: 'qh', t: '前期投入……三个亿。但这是战略性亏损！' },
+      { inner: '三个亿。我蹬三轮车，要蹬一万年。' },
+      { narr: '解锁：训话话题「元宇宙酱鸭」（启航）；验牌账本「姜氏科技 · 第三季度明细」。' },
+      { narr: '提示：派侦探跟踪启航、查科技部的账，都能拿到把柄卡。第 8 周家宴是本章 Boss 战。' },
+    ],
+    tea: [
+      { title: '下午茶', loc: '老宅 · 花厅', bg: 'bg_house' },
+      { narr: '美琴亲手端来一盅燕窝，还有一杯茶。' },
+      { s: 'mq', t: '妈，集团的账都是干净的，审计年年都过。启航那孩子是冒进了点，但心是好的。' },
+      { inner: '她连我问什么都猜到了。' },
+      { choice: [
+        { t: '「好，我信你。」（美琴放松警惕）', fx: 'tea_trust' },
+        { t: '「这杯茶，我先不喝。」（追问，美琴警惕 +）', fx: 'tea_press' },
+      ] },
+    ],
+    tea_press: [
+      { s: 'tn', t: '美琴，你嫁进来四十年，我只问你一次。账，真的干净吗？' },
+      { s: 'mq', t: '（笑容停了一秒）妈，您累了。' },
+      { scene: 'teatime' },
+      { narr: '美琴的警惕上升了。之后训她会更难，但也会更早露出破绽。' },
+    ],
+    tea_trust: [
+      { s: 'tn', t: '好，我信你。燕窝放着吧。' },
+      { s: 'mq', t: '妈，您尝尝，我炖了四个小时呢。' },
+      { narr: '美琴离开时，脚步轻快了很多。' },
+    ],
+    kitchen: [
+      { title: '深夜 · 姜记老店', loc: '姜记老店 · 后厨 · 凌晨一点', bg: 'bg_kitchen' },
+      { narr: '凌晨一点，老店后厨亮着灯。' },
+      { narr: '七十二岁的守业系着围裙，守着一锅酱鸭，一边看火，一边在本子上记着什么。' },
+      { s: 'sy', t: '（吓了一跳）妈？您怎么来了……' },
+      { s: 'tn', t: '火候差了半分钟。' },
+      { s: 'sy', t: '……我练了三十年，还是没练到您那个味儿。美琴说，董事长不能下厨，丢人。' },
+      { s: 'tn', t: '谁说的？姜家是卖酱鸭起家的。' },
+      { scene: 'kitchen' },
+      { narr: '解锁事业部「姜记老店」。把守业安排去老店，营收会大涨。守业已理顺，获得 1 颗金珠。' },
+    ],
+    shopping: [
+      { title: '逛街', loc: '海城 · 商业街', bg: 'bg_milktea' },
+      { narr: '你第一次走进一家奶茶店。菜单上有一百多种饮料。' },
+      { s: 'tn', t: '……来一杯最贵的。' },
+      { narr: '「芋泥波波厚乳雪顶，全糖，加奶盖。」你喝了一口，愣住了。' },
+      { inner: '一百年了，我第一次给自己买东西，不是因为需要。' },
+      { narr: '爱你老己。红珠 +1。' },
+    ],
+    longevity: [
+      { title: '家族群 · 第十条', loc: '老宅 · 庭院', bg: 'bg_house' },
+      { narr: '守业第 38 次转发了那篇《百岁老人长寿的 10 个秘诀》。' },
+      { inner: '第十条：心态年轻最重要。……这条倒是写对了。' },
+      { choice: [
+        { t: '回复：「我就是。」', fx: 'long_me' },
+        { t: '回复一个「👍」', fx: 'long_like' },
+        { t: '不回，继续喝茶', fx: 'long_skip' },
+      ] },
+    ],
+    long_me: [
+      { narr: '「姜照雪」回复了「姜守业」：我就是。' },
+      { s: 'zx', t: '哈哈哈哈哈哈哈哈哈太奶奶你是懂冲浪的' },
+      { s: 'sy', t: '……妈，我这就把文章删了。' },
+      { scene: 'iamit' },
+    ],
+    secretary: [
+      { title: '深夜 · 书房', loc: '老宅 · 书房 · 夜', bg: 'bg_study' },
+      { s: 'zb', t: '太奶奶，科技部的秘书小周，这三天每天加班到十一点。' },
+      { s: 'zb', t: '不是加班干活。是在碎文件。整整四箱。' },
+      { s: 'tn', t: '「降本增效」，碎纸也算？' },
+      { choice: [
+        { t: '「备车，我亲自去看看。」', fx: 'sec_go' },
+        { t: '「老钟，拍下来就行，别惊动他。」', fx: 'sec_photo' },
+        { t: '「先放着。」（启航会更警惕）', fx: 'sec_skip' },
+      ] },
+    ],
+    sec_go: [
+      { title: '深夜 · 姜氏科技', loc: '姜氏科技 · 23:40', bg: 'bg_study' },
+      { narr: '碎纸机还在响。小周看见一个十八岁的女孩走进来，愣住了。' },
+      { s: 'tn', t: '小周是吧？碎了多少了？' },
+      { narr: '小周的手停在半空。最上面那张纸，印着「海城未来空间有限公司」。' },
+      { s: 'tn', t: '剩下的我带走。你明天照常上班，就说什么都没发生。' },
+    ],
+    anniv: [
+      { title: '姜记老店 · 四十七周年', loc: '姜记老店 · 中午', bg: 'bg_kitchen' },
+      { narr: '老店门口挂上了红灯笼。守业一早就来了，围裙系得整整齐齐。' },
+      { s: 'sy', t: '妈，就是……来的人可能不多。' },
+      { choice: [
+        { t: '让子轩开直播（需要子轩不再嘴硬）', fx: 'anniv_live', need: 'zx_soft', why: '子轩还在嘴硬，不肯帮忙' },
+        { t: '守业亲自掌勺，你来收银', fx: 'anniv_cook' },
+        { t: '交给美琴去办', fx: 'anniv_mq' },
+      ] },
+    ],
+    anniv_live: [
+      { s: 'zx', t: '家人们！这是我爷爷！七十二岁！做了三十年酱鸭！今天四十七周年！' },
+      { s: 'sy', t: '（对着镜头，手足无措）……大家好，吃鸭。' },
+      { narr: '直播间人数：37 → 2,400 → 38,000。弹幕：「爷爷好可爱」「这火候绝了」「地址在哪」。' },
+      { narr: '下午三点，门口排起了长队。' },
+      { scene: 'viral' },
+    ],
+    anniv_cook: [
+      { narr: '守业掌勺，你收银。一个下午，卖了两百只鸭。' },
+      { s: 'sy', t: '妈，您收钱的样子，跟四十年前一模一样。' },
+      { s: 'tn', t: '那是，我数钱从来不用算盘。' },
+    ],
+    anniv_mq: [
+      { s: 'mq', t: '妈放心，我找了专业的活动公司。' },
+      { narr: '活动办得很体面，来了很多「嘉宾」。结束后，钟伯递来一张账单。' },
+      { s: 'zb', t: '太奶奶，活动费八十万。收款方：柳氏装饰工程。' },
+      { inner: '又是这家公司。' },
+    ],
+    warehouse: [
+      { title: '仓库', loc: '姜氏集团 · 旧仓库', bg: 'bg_house' },
+      { narr: '仓库角落里，停着一辆擦得锃亮的旧三轮车。车斗上，放着一个写满批注的文件夹。' },
+      { s: 'qy', t: '……奶奶？您怎么来了。三轮车我修好了，链条换了新的。' },
+      { s: 'tn', t: '那个文件夹，是什么？' },
+      { s: 'qy', t: '没什么。科技部的……一些想法。三年前写的，没人看过。' },
+      { choice: [
+        { t: '「拿来，我看。」', fx: 'wh_read' },
+        { t: '「仓库挺好，安静。」', fx: 'wh_skip' },
+      ] },
+    ],
+    wh_read: [
+      { narr: '四十七页。每一页都写满了批注。第一页写着：「停掉元宇宙项目，科技部回归餐饮供应链数字化。」' },
+      { s: 'tn', t: '你三年前就看出来了？' },
+      { s: 'qy', t: '我说过。爸说，女孩子管好仓库就行。' },
+      { inner: '一百年了，这句话我听了一百年。' },
+      { s: 'tn', t: '启月，家宴那天，坐我旁边。' },
+      { narr: '获得把柄卡「改革方案」：对启航的 Boss 战「对题」。在集团页把启月放到科技部，营收会大涨。' },
+    ],
+    boss_pre: [
+      { title: '第 8 周 · 家宴', loc: '老宅 · 宴会厅', bg: 'bg_dinner' },
+      { narr: '长桌上摆满了菜，没有人动筷子。' },
+      { s: 'tn', t: '启航，坐到我对面来。' },
+      { s: 'qh', t: '奶奶，我只有十分钟，一会儿还有个会。' },
+      { s: 'tn', t: '那就十分钟。' },
+      { narr: '【Boss 战】训话「元宇宙酱鸭」。把柄卡在这里会非常有用。' },
+    ],
+    boss_win: [
+      { s: 'qh', t: '（瘫坐在椅子上）……奶奶，三个亿，不全是我亏的。' },
+      { s: 'tn', t: '说。' },
+      { s: 'qh', t: '科技部的账，每个月都有人帮我「做平」。我以为……是在帮我。' },
+      { s: 'tn', t: '谁？' },
+      { narr: '启航看向长桌的另一头。' },
+      { narr: '柳美琴放下了筷子，微笑着说：' },
+      { s: 'mq', t: '妈，菜要凉了。' },
+      { title: '第一章 · 完' },
+    ],
+    boss_lose: [
+      { s: 'qh', t: '奶奶，您年纪大了……不对，您年纪小了。总之，集团的事，您别管了。' },
+      { narr: '启航起身离席。美琴看了你一眼，嘴角动了一下。' },
+      { inner: '还没完。账本不会说谎，我会再查。' },
+      { title: '第一章 · 完（未完全胜利）' },
+    ],
+  };
+
+  // 业务
+  const BIZ = {
+    tech: { name: '姜氏科技', icon: '💻', base: 0.12, fitKey: 'tech', defaultLead: 'qh' },
+    shop: { name: '姜记老店', icon: '🦆', base: 0.10, fitKey: 'shop', defaultLead: null, locked: true },
+  };
+
+  return { EXCUSES, STYLES, COUNTER, TAITAI_LINES, CHARS, TOPICS, GENERIC_TOPIC, SCENES, CARDS, SPY_RESULT, LEDGERS, WEEKS, STORY, BIZ, MAX_WEEK: 8 };
+})();
+
+/* 《我十八岁，是你太奶奶》demo —— 引擎与界面 */
+(function () {
+  'use strict';
+  const D = window.DATA;
+  const SAVE_AUTO = 'taitai_demo_auto';
+  const SAVE_SLOT = (i) => 'taitai_demo_slot' + i;
+  const KIDS = ['sy', 'mq', 'qh', 'qy', 'qm', 'wzh', 'zx', 'tt'];
+
+  // 自由训话的切题关键词（本地规则判定用；接入平台 AI 后由模型判定）
+  const TOPIC_KEYWORDS = {
+    tutorial: ['尿', '祠堂', '名字', '太奶奶', '保安', '曾孙', '小时候'],
+    zx_car: ['外卖', '红灯', '直播', '超速', '道歉', '赔', '小哥', '跑车', '撞'],
+    qh_meta: ['三个亿', '3亿', '三亿', '元宇宙', 'PPT', 'ppt', '闭环', '赋能', '账', '亏', '抓手', 'NFT'],
+  };
+  const STYLE_KEYWORDS = {
+    慈爱: ['乖', '孩子', '心疼', '别怕', '慢慢', '太奶奶知道', '不怪你', '抱', '累'],
+    雷霆: ['跪', '站直', '闭嘴', '放肆', '混账', '给我', '！！', '滚', '数到三'],
+    阴阳: ['哟', '可真', '厉害啊', '不愧', '呵', '真行', '真是', '好一个', '呢~', '佩服'],
+    摆烂: ['行', '你说得对', '随你', '好好好', '继续', '然后呢', '嗯', '接着说', '听着呢'],
+  };
+  const WEEK_HINTS = {
+    1: '先处理子轩撞车的事，或者去祠堂立立威。',
+    2: '去查科技部的账，或者派侦探跟踪启航——第 8 周是 Boss 战。',
+    3: '守业最近总不回家吃饭，找他谈谈？',
+    4: '老店的账也可以查一查。别忘了给自己买杯奶茶。',
+    5: '把柄卡越多，Boss 战越好打。家宴可以先训训子轩，让他软下来——第 6 周用得上。',
+    6: '集团页看看：科技部交给谁更合适？',
+    7: '下周就是 Boss 战。还缺把柄卡的话，派侦探还来得及。',
+    8: '今晚家宴是 Boss 战。把柄卡准备好了吗？'
+  };
+
+  // ---------- 工具 ----------
+  const $ = (s, r = document) => r.querySelector(s);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const fmtFund = (v) => (Math.round(v * 100) / 100).toFixed(2) + ' 亿';
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'style') n.style.cssText = v;
+      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (k === 'html') n.innerHTML = v;
+      else n.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return n;
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  // 美术：art/manifest.js 列出已生成的图片；没有的继续用 emoji 占位
+  const ART = window.ART_READY || {};
+  const artUrl = (id) => (ART[id] ? `art/${ART[id]}` : null);
+  let tnPor = 'tn';
+  const porId = (id) => (id === 'tn' ? 'por_' + tnPor : 'por_' + id);
+  function avatar(id, size) {
+    const c = D.CHARS[id];
+    const url = artUrl(porId(id));
+    return el('div', { class: 'av' + (size ? ' av-' + size : '') + (url ? ' has-img' : ''), style: `--c:${c.color}` }, url ? el('img', { src: url, alt: c.name }) : c.avatar);
+  }
+  function setBg(node, bgId, shade) {
+    const url = bgId && artUrl(bgId);
+    node.style.backgroundImage = url ? (shade ? `linear-gradient(${shade}, ${shade}), url(${url})` : `url(${url})`) : '';
+    node.classList.toggle('has-bg', !!url);
+  }
+
+  // ---------- 状态 ----------
+  let S = null;
+  let tab = 'home';
+  function newState() {
+    const init = { sy: [20, 10], mq: [10, 0], qh: [-10, 20], qy: [0, 30], qm: [5, 5], wzh: [-5, 10], zx: [-20, 25], tt: [-10, 20] };
+    const chars = {};
+    KIDS.forEach((k) => (chars[k] = { fav: init[k][0], grudge: init[k][1], state: '嘴硬', talks: 0, secret: false }));
+    return {
+      v: 1, week: 0, phase: 'prologue', ap: 3, nextAp: 3,
+      fund: 12, cash: 50, prestige: 30, mood: 70, gold: 0, red: 0,
+      chars, cards: [], used: [], spies: [], topics: {}, topicsDone: {}, ledgers: {}, ledgersDone: {},
+      biz: { tech: { lead: 'qh', unlocked: true }, shop: { lead: null, unlocked: false } },
+      flags: {}, scenes: [], chat: [], weekFlags: {}, savedAt: 0,
+    };
+  }
+  function save(key = SAVE_AUTO) {
+    if (!S) return;
+    S.savedAt = Date.now();
+    try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* 存储满或被禁用 */ }
+  }
+  function load(key = SAVE_AUTO) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  const ch = (id) => S.chars[id];
+  function addFav(id, v) { ch(id).fav = clamp(ch(id).fav + v, -100, 100); }
+  function addGrudge(id, v) { ch(id).grudge = clamp(ch(id).grudge + v, 0, 100); }
+  function settleChar(id) {
+    if (ch(id).state === '已理顺') return false;
+    ch(id).state = '已理顺';
+    ch(id).secret = true;
+    S.gold++;
+    return true;
+  }
+
+  // ---------- 外壳渲染 ----------
+  function renderHUD() {
+    const h = $('#hud');
+    h.innerHTML = '';
+    if (!S || S.week === 0) { h.classList.add('hide'); return; }
+    h.classList.remove('hide');
+    const ap = el('span', { class: 'ap' }, ...[0, 1, 2].map((i) => el('i', { class: i < S.ap ? 'on' : '' })));
+    h.append(
+      el('div', { class: 'hud-row' },
+        el('b', { class: 'wk' }, `第 ${S.week} 周`),
+        ap,
+        el('span', { class: 'abacus', title: '老算盘：金珠 / 红珠' }, '🧮 ', el('em', { class: 'g' }, S.gold), ' / ', el('em', { class: 'r' }, S.red)),
+        el('button', { class: 'gear', 'aria-label': '存档与设置', onclick: openSettings }, '⚙️')),
+      el('div', { class: 'hud-row stats' },
+        el('span', null, '💰 ', fmtFund(S.fund)),
+        el('span', null, '👛 ', S.cash, ' 万'),
+        el('span', null, '👑 ', S.prestige),
+        el('span', { class: S.mood < 30 ? 'warn' : '' }, '💗 ', S.mood)));
+  }
+  function renderTabs() {
+    const t = $('#tabs');
+    t.innerHTML = '';
+    if (!S || S.week === 0) { t.classList.add('hide'); return; }
+    t.classList.remove('hide');
+    [['home', '🏠', '老宅'], ['chat', '💬', '家族群'], ['tree', '🌳', '族谱'], ['biz', '🏢', '集团'], ['scenes', '🎬', '名场面']].forEach(([k, i, n]) =>
+      t.append(el('button', { class: tab === k ? 'on' : '', onclick: () => { tab = k; render(); } }, el('span', null, i), n)));
+  }
+  function render() {
+    renderHUD();
+    renderTabs();
+    const v = $('#view');
+    v.innerHTML = '';
+    if (!S || S.week === 0) return;
+    if (S.phase === 'end' && tab === 'home') return viewEnd(v);
+    ({ home: viewHome, chat: viewChat, tree: viewTree, biz: viewBiz, scenes: viewScenes })[tab](v);
+  }
+
+  // ---------- 标题页 ----------
+  function showTitle() {
+    S = null;
+    render();
+    const v = $('#view');
+    const has = !!load();
+    v.append(el('div', { class: 'title-screen' },
+      artUrl('key_title') ? el('img', { class: 'title-key', src: artUrl('key_title'), alt: '' }) : el('div', { class: 'title-abacus' }, '🧮'),
+      el('h1', null, '我十八岁，', el('br'), '是你太奶奶'),
+      el('p', { class: 'sub' }, '百岁寿宴，一个愿望。醒来，她十八岁。', el('br'), '这一屋子不肖子孙，该管管了。'),
+      el('div', { class: 'title-btns' },
+        el('button', { class: 'btn primary big', 'data-bot': 'new', onclick: startNew }, '新的开始'),
+        has ? el('button', { class: 'btn big', onclick: () => resume(load()) }, '继续游戏') : null),
+      el('p', { class: 'demo-note' }, 'Demo 版 · 序章 + 第一章精简版 · 全套美术已接入')));
+  }
+  async function startNew() {
+    S = newState();
+    $('#view').innerHTML = '';
+    await playStory('prologue1');
+    await playStory('prologue2');
+    await startWeek(1);
+  }
+  function resume(state) {
+    if (!state) return;
+    S = state;
+    tab = 'home';
+    if (S.phase === 'end') { render(); showEnd(); return; }
+    if (S.week === 0) { startNew(); return; }
+    S.phase = 'action';
+    render();
+    toast(`已读取：第 ${S.week} 周`);
+  }
+
+  // ---------- 剧情播放器 ----------
+  let vnDepth = 0;
+  let vnLayer = null;
+  let vnLoc = '';
+  let vnBg = null;
+  function setStage(who) {
+    const L = ensureVN();
+    $('.vn-loc', L).textContent = vnLoc;
+    const por = $('.vn-por', L);
+    if (who === undefined) return;
+    if (por.dataset.who === (who || '')) return;
+    por.dataset.who = who || '';
+    por.innerHTML = '';
+    if (!who) return;
+    const c = D.CHARS[who];
+    const url = artUrl(porId(who));
+    por.append(url ? el('img', { class: 'por-img', src: url, alt: c.name }) : el('div', { class: 'por-av', style: `--c:${c.color}` }, c.avatar), el('div', { class: 'por-name', style: `--c:${c.color}` }, c.name));
+  }
+  function ensureVN() {
+    if (vnLayer) { vnLayer.classList.remove('hide'); return vnLayer; }
+    vnLayer = el('div', { class: 'layer vn' }, el('div', { class: 'vn-stage' }, el('div', { class: 'vn-loc' }, vnLoc), el('div', { class: 'vn-por' })), el('div', { class: 'vn-box' }));
+    setBg(vnLayer, vnBg);
+    $('#overlay').append(vnLayer);
+    return vnLayer;
+  }
+  function closeVN() { if (vnLayer) { vnLayer.remove(); vnLayer = null; } }
+  function waitTap(target) {
+    return new Promise((res) => {
+      const h = (e) => { e.stopPropagation(); target.removeEventListener('click', h); res(); };
+      target.addEventListener('click', h);
+    });
+  }
+  async function typeInto(node, text) {
+    node.textContent = '';
+    let done = false;
+    const skip = () => { done = true; };
+    node.closest('.layer')?.addEventListener('click', skip, { once: true, capture: true });
+    for (let i = 0; i < text.length && !done; i++) {
+      node.textContent = text.slice(0, i + 1);
+      await sleep(18);
+    }
+    node.textContent = text;
+    await sleep(60);
+  }
+  async function say(who, text, kind) {
+    const L = ensureVN();
+    const box = $('.vn-box', L);
+    if (kind === 'inner') setStage('tn'); else if (kind !== 'narr') setStage(who); else setStage();
+    box.className = 'vn-box' + (kind ? ' ' + kind : '');
+    box.innerHTML = '';
+    const tx = el('div', { class: 'vn-text' });
+    if (kind === 'narr') box.append(tx);
+    else if (kind === 'inner') box.append(el('div', { class: 'vn-name' }, '太奶奶（内心）'), tx);
+    else box.append(el('div', { class: 'vn-head' }, avatar(who), el('div', null, el('div', { class: 'vn-name', style: `color:${D.CHARS[who].color}` }, D.CHARS[who].name), el('div', { class: 'vn-role' }, D.CHARS[who].role || ''))), tx);
+    box.append(el('div', { class: 'vn-next', 'data-tap': '1' }, '▼'));
+    L.setAttribute('data-tap', '1');
+    await typeInto(tx, text);
+    await waitTap(L);
+    L.removeAttribute('data-tap');
+  }
+  async function titleCard(text) {
+    const t = el('div', { class: 'layer title-card', 'data-tap': '1' }, el('div', null, text));
+    $('#overlay').append(t);
+    await Promise.race([sleep(1800), waitTap(t)]);
+    t.classList.add('out');
+    await sleep(250);
+    t.remove();
+  }
+  async function fxDark() {
+    const t = el('div', { class: 'layer fx-dark' });
+    $('#overlay').append(t);
+    await sleep(900);
+    t.remove();
+  }
+  function choose(options) {
+    return new Promise((res) => {
+      const L = ensureVN();
+      const box = $('.vn-box', L);
+      box.className = 'vn-box choice';
+      box.innerHTML = '';
+      box.append(el('div', { class: 'vn-name' }, '你的选择'));
+      options.forEach((o, i) => {
+        const ok = !o.need || (NEEDS[o.need] && NEEDS[o.need]());
+        box.append(el('button', { class: 'btn choice-btn' + (ok ? '' : ' off'), 'data-bot': ok ? 'choice' : null, disabled: ok ? null : true, onclick: (e) => { e.stopPropagation(); if (ok) res(i); } }, o.t, ok ? null : el('small', null, '🔒 ' + (o.why || '条件不足'))));
+      });
+    });
+  }
+  function passwordPad(answer, hint) {
+    return new Promise((res) => {
+      const L = el('div', { class: 'layer modal' });
+      const input = el('input', { class: 'pw', inputmode: 'numeric', maxlength: 8, placeholder: '8 位密码', 'data-pw': answer });
+      const msg = el('div', { class: 'pw-msg' }, hint);
+      const tryIt = () => {
+        if (input.value.trim() === answer) { L.remove(); res(); }
+        else { msg.textContent = '密码不对。' + hint; input.classList.add('shake'); setTimeout(() => input.classList.remove('shake'), 400); }
+      };
+      L.append(el('div', { class: 'card' }, el('h3', null, '🔐 保险柜'), input, msg,
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => { input.value = answer; } }, '我想起来了'), el('button', { class: 'btn primary', 'data-bot': 'pw', onclick: tryIt }, '打开'))));
+      $('#overlay').append(L);
+      setTimeout(() => input.focus(), 50);
+    });
+  }
+
+  const EFFECTS = {
+    car_pay() { S.fund -= 0.05; S.prestige -= 2; S.flags.carDone = true; toast('花钱消灾：资金 −0.05 亿，威望 −2'); },
+    car_deliver() { addGrudge('zx', 10); S.flags.zxDeliver = true; S.topics.zx_car = true; toast('子轩怨气 +10；解锁训话「跑车撞了外卖车」'); },
+    car_later() { S.topics.zx_car = true; toast('解锁训话话题「跑车撞了外卖车」'); },
+    tea_trust() { addFav('mq', 5); S.flags.mqGuard = -5; },
+    tea_press() { S.flags.mqGuard = 10; S.prestige += 3; },
+    long_me() { S.prestige = clamp(S.prestige + 3, 0, 100); addFav('zx', 5); toast('威望 +3，子轩好感 +5'); },
+    long_like() { addFav('sy', 5); S.mood = clamp(S.mood + 3, 0, 100); toast('守业好感 +5'); },
+    long_skip() {},
+    sec_go() { gainCard('shredder'); S.prestige = clamp(S.prestige + 2, 0, 100); },
+    sec_photo() { gainCard('shredder'); },
+    sec_skip() { S.flags.qhGuard = 10; toast('启航起了疑心：Boss 战破防 −10'); },
+    anniv_live() { S.fund += 0.4; addFav('zx', 10); addFav('sy', 10); toast('老店爆单：资金 +0.4 亿'); },
+    anniv_cook() { S.fund += 0.15; S.mood = clamp(S.mood + 5, 0, 100); addFav('sy', 5); toast('资金 +0.15 亿，心情 +5'); },
+    anniv_mq() { S.fund -= 0.008; addFav('mq', 5); gainCard('mqbro'); toast('活动费 80 万……获得线索「娘家弟弟的公司」'); },
+    wh_read() { gainCard('qyplan'); addFav('qy', 15); if (ch('qy').state === '嘴硬') ch('qy').state = '心虚'; ch('qy').secret = true; },
+    wh_skip() { addGrudge('qy', 10); },
+  };
+  const NEEDS = {
+    zx_soft: () => ch('zx').state !== '嘴硬' || ch('zx').fav >= 15,
+  };
+  function gainCard(id) {
+    if (S.cards.includes(id) || S.used.includes(id)) return;
+    S.cards.push(id);
+    toast(`获得把柄卡「${D.CARDS[id].name}」`);
+  }
+  const AFTER_STORY = {
+    meta() { S.topics.qh_meta = true; S.ledgers.tech1 = true; },
+    kitchen() { S.flags.kitchen = true; S.biz.shop.unlocked = true; S.ledgers.shop1 = true; addFav('sy', 15); settleChar('sy'); },
+    shopping() { S.red++; S.flags.shopped = true; },
+  };
+
+  async function playStory(id) {
+    const steps = D.STORY[id];
+    vnDepth++;
+    try {
+      for (const st of steps) {
+        if (st.title) { vnLoc = st.loc || st.title; vnBg = st.bg || null; await titleCard(st.title); if (vnLayer) { setBg(vnLayer, vnBg); setStage(null); } }
+        else if (st.por !== undefined) { tnPor = st.por || 'tn'; if (vnLayer) { $('.vn-por', vnLayer).dataset.who = '-'; } }
+        else if (st.narr) await say(null, st.narr, 'narr');
+        else if (st.inner) await say(null, st.inner, 'inner');
+        else if (st.s) await say(st.s, st.t);
+        else if (st.fx === 'dark') await fxDark();
+        else if (st.choice) {
+          const i = await choose(st.choice);
+          const fx = st.choice[i].fx;
+          if (EFFECTS[fx]) EFFECTS[fx]();
+          if (D.STORY[fx]) await playStory(fx);
+        } else if (st.scene) { if (vnLayer) vnLayer.classList.add('hide'); await showScene(st.scene, true); }
+        else if (st.lecture) { if (vnLayer) vnLayer.classList.add('hide'); await runLecture(st.lecture); }
+        else if (st.password) await passwordPad(st.password, st.hint);
+      }
+    } finally {
+      vnDepth--;
+      if (vnDepth === 0) closeVN();
+    }
+    if (AFTER_STORY[id]) AFTER_STORY[id]();
+    render();
+  }
+
+  // ---------- 名场面 ----------
+  function unlockScene(id) {
+    if (!S.scenes.includes(id)) S.scenes.push(id);
+  }
+  function posterNode(id) {
+    const sc = D.SCENES[id];
+    return el('div', { class: 'poster' },
+      el('div', { class: 'poster-ep' }, sc.ep),
+      artUrl('por_' + sc.char)
+        ? el('div', { class: 'poster-art' }, el('img', { class: 'pa-kid', src: artUrl('por_' + sc.char) }), artUrl('por_tn') ? el('img', { class: 'pa-tn', src: artUrl('por_tn') }) : null)
+        : el('div', { class: 'poster-av' }, D.CHARS[sc.char].avatar, el('span', { class: 'poster-tn' }, '雪')),
+      el('div', { class: 'poster-line' }, sc.line),
+      el('div', { class: 'poster-tag' }, '《' + sc.tag + '》'),
+      el('div', { class: 'poster-brand' }, '我十八岁，是你太奶奶'));
+  }
+  function showScene(id, isNew) {
+    if (isNew) unlockScene(id);
+    return new Promise((res) => {
+      const L = el('div', { class: 'layer scene-layer' + (isNew ? ' boom' : '') });
+      const close = () => { L.remove(); res(); };
+      L.append(
+        isNew ? el('div', { class: 'scene-flash' }, '名场面') : null,
+        posterNode(id),
+        el('div', { class: 'row' },
+          el('button', { class: 'btn', onclick: () => savePoster(id) }, '📸 保存分享图'),
+          el('button', { class: 'btn primary', 'data-bot': 'scene-close', onclick: close }, isNew ? '收下名场面卡' : '关闭')));
+      $('#overlay').append(L);
+    });
+  }
+  function savePoster(id) {
+    const sc = D.SCENES[id];
+    const W = 720, H = 1280;
+    const c = el('canvas', { width: W, height: H });
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#7f1d1d'); grad.addColorStop(0.55, '#b91c1c'); grad.addColorStop(1, '#450a0a');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fcd34d'; g.font = 'bold 40px "PingFang SC", sans-serif'; g.textAlign = 'center';
+    g.fillText(sc.ep, W / 2, 110);
+    g.font = '220px serif'; g.fillText(D.CHARS[sc.char].avatar, W / 2, 470);
+    g.fillStyle = '#fff7ed'; g.font = 'bold 84px "PingFang SC", sans-serif';
+    sc.line.split('\n').forEach((ln, i) => g.fillText(ln, W / 2, 700 + i * 110));
+    g.fillStyle = '#fcd34d'; g.fillRect(60, 1000, W - 120, 90);
+    g.fillStyle = '#7f1d1d'; g.font = 'bold 34px "PingFang SC", sans-serif';
+    g.fillText('《' + sc.tag + '》', W / 2, 1058);
+    g.fillStyle = 'rgba(255,247,237,.7)'; g.font = '30px "PingFang SC", sans-serif';
+    g.fillText('我十八岁，是你太奶奶 · 神游', W / 2, 1200);
+    const a = el('a', { href: c.toDataURL('image/png'), download: `名场面-${sc.title}.png` });
+    document.body.append(a); a.click(); a.remove();
+    toast('分享图已生成');
+  }
+
+  // ---------- 训话对决 ----------
+  function genericSeq(cid) {
+    const c = D.CHARS[cid];
+    return Array.from({ length: 5 }, () => { const ex = rand(c.pool); return { ex, line: rand(c.excuse[ex]) }; });
+  }
+  function makeBattle(topicId, cid) {
+    const topic = topicId === 'generic' ? { ...D.GENERIC_TOPIC, char: cid, seq: genericSeq(cid) } : D.TOPICS[topicId];
+    return { topicId, topic, cid: topic.char, layer: 0, prog: 0, round: 0, max: topic.tutorial ? 8 : 5, hp: topic.hp || 100, usedHit: {} };
+  }
+  const curEx = (b) => b.topic.seq[b.round % b.topic.seq.length];
+  function cardBonus(b, cardId) {
+    if (!cardId) return 0;
+    if ((b.topic.cards || []).includes(cardId)) return 40;
+    if (D.CARDS[cardId].target === b.cid) return 25;
+    return 10;
+  }
+  function calcHit(b, style, cardId, aiBonus) {
+    const c = D.CHARS[b.cid];
+    const ex = curEx(b).ex;
+    const m = (D.COUNTER[ex] || {})[style] || 'normal';
+    let v = 20 + c.gen * 5 + (m === 'hit' ? 30 : m === 'weak' ? -15 : 0) + Math.floor(S.prestige / 5);
+    const cb = cardBonus(b, cardId);
+    v += cb;
+    if (b.cid === 'mq') v -= (c.guard || 0) + (S.flags.mqGuard || 0);
+    if (b.cid === 'qh' && b.topic.boss) v -= S.flags.qhGuard || 0;
+    v += aiBonus || 0;
+    return { v: Math.max(5, v), m, cb };
+  }
+
+  // 本地规则版「AI 判定」。接入平台 AI 场景 lecture_free 后，用 window.TaitaiAI.lecture(ctx) 替换
+  function judgeLocal(text, b) {
+    const scores = {};
+    for (const s in STYLE_KEYWORDS) scores[s] = STYLE_KEYWORDS[s].filter((k) => text.includes(k)).length;
+    if (/[！!]{1,}/.test(text)) scores.雷霆 += 0.5;
+    if (/[?？]$/.test(text.trim())) scores.阴阳 += 0.3;
+    let style = Object.keys(scores).sort((a, c) => scores[c] - scores[a])[0];
+    if (scores[style] === 0) style = '慈爱';
+    const kws = TOPIC_KEYWORDS[b.topicId] || [];
+    const hits = kws.filter((k) => text.includes(k)).length;
+    const relevance = clamp(hits * 0.35 + (text.length >= 12 ? 0.2 : 0), 0, 1);
+    return Promise.resolve({ style, relevance, source: 'local' });
+  }
+  async function judgeFree(text, b) {
+    if (window.TaitaiAI && typeof window.TaitaiAI.lecture === 'function') {
+      try {
+        const r = await window.TaitaiAI.lecture({ text, char: D.CHARS[b.cid], excuse: curEx(b), topic: b.topic.title });
+        if (r && D.STYLES[r.style]) return { style: r.style, relevance: clamp(+r.relevance || 0, 0, 1), reply: r.reply, source: 'ai' };
+      } catch (e) { /* 降级为本地判定 */ }
+    }
+    return judgeLocal(text, b);
+  }
+
+  function runLecture(topicId, cid) {
+    return new Promise((resolve) => {
+      const b = makeBattle(topicId, cid);
+      const c = D.CHARS[b.cid];
+      let selCard = null;
+      let busy = false;
+      const L = el('div', { class: 'layer lecture' });
+      setBg(L, 'bg_dinner', 'rgba(28, 16, 8, .84)');
+      const opp = artUrl(porId(b.cid));
+      if (opp) L.append(el('img', { class: 'lec-por', src: opp, alt: '' }));
+      $('#overlay').append(L);
+
+      const shields = el('div', { class: 'shields' });
+      const bar = el('div', { class: 'bar' }, el('i'));
+      const roundTx = el('span', { class: 'round' });
+      const log = el('div', { class: 'lec-log' });
+      const exBox = el('div', { class: 'ex-box' });
+      const hint = el('div', { class: 'lec-hint' });
+      const styleRow = el('div', { class: 'styles' });
+      const cardRow = el('div', { class: 'cards-row' });
+      const freeBtn = el('button', { class: 'btn free', onclick: () => openFree() }, '✍️ 自由训话（AI）');
+
+      L.append(
+        el('div', { class: 'lec-top' },
+          el('div', { class: 'lec-title' }, '训话对决 · ', b.topic.title),
+          el('div', { class: 'lec-who' }, avatar(b.cid, 'lg'),
+            el('div', null, el('div', { class: 'lec-name' }, c.name, el('small', null, ` 辈分差 ${c.gen} 代`), b.topic.boss ? el('span', { class: 'boss-tag' }, 'BOSS') : null), shields, bar, roundTx))),
+        log, exBox, hint, cardRow, styleRow, freeBtn);
+
+      function drawStatus() {
+        shields.innerHTML = '';
+        ['嘴硬', '心虚', '破防'].forEach((n, i) => shields.append(el('span', { class: i < b.layer ? 'broken' : i === b.layer ? 'cur' : '' }, (i < b.layer ? '💥' : '🛡️') + n)));
+        $('i', bar).style.width = (b.layer >= 3 ? 100 : Math.min(100, b.prog / b.hp * 100)) + '%';
+        roundTx.textContent = `第 ${Math.min(b.round + 1, b.max)} / ${b.max} 轮`;
+      }
+      function line(who, text, cls) {
+        const n = who === 'tn'
+          ? el('div', { class: 'll me ' + (cls || '') }, el('div', { class: 'bub' }, text), avatar('tn', 'sm'))
+          : who === 'sys' ? el('div', { class: 'll sys ' + (cls || '') }, text)
+            : el('div', { class: 'll ' + (cls || '') }, avatar(who, 'sm'), el('div', { class: 'bub' }, text));
+        log.append(n);
+        log.scrollTop = log.scrollHeight;
+      }
+      function drawControls() {
+        const ex = curEx(b);
+        exBox.innerHTML = '';
+        exBox.append(el('span', { class: 'ex-tag', 'data-ex': ex.ex }, D.EXCUSES[ex.ex].icon + ' ' + ex.ex), el('span', { class: 'ex-desc' }, D.EXCUSES[ex.ex].desc));
+        const counter = Object.keys(D.COUNTER[ex.ex]).find((s) => D.COUNTER[ex.ex][s] === 'hit');
+        hint.textContent = b.topic.tutorial ? `💡 教学：${c.short}在「${ex.ex}」→ 用「${counter}」克制！` : '';
+        styleRow.innerHTML = '';
+        Object.keys(D.STYLES).forEach((s) => styleRow.append(el('button', {
+          class: 'btn style' + (b.topic.tutorial && s === counter ? ' pulse' : ''), 'data-bot': 'style', 'data-style': s,
+          onclick: () => act(s),
+        }, el('b', null, D.STYLES[s].icon + ' ' + s), el('small', null, D.STYLES[s].desc))));
+        cardRow.innerHTML = '';
+        if (S.cards.length) {
+          cardRow.append(el('span', { class: 'cards-lbl' }, '把柄卡（可选 1 张）'));
+          S.cards.forEach((cid2) => {
+            const cd = D.CARDS[cid2];
+            const fit = cardBonus(b, cid2);
+            cardRow.append(el('button', {
+              class: 'pcard' + (selCard === cid2 ? ' sel' : '') + (fit >= 40 ? ' fit' : ''), 'data-card': cid2,
+              onclick: () => { selCard = selCard === cid2 ? null : cid2; drawControls(); },
+            }, cd.icon + ' ' + cd.name, el('small', null, fit >= 40 ? '对题 +40' : '+' + fit)));
+          });
+        }
+      }
+      async function exLine() {
+        drawStatus();
+        line(b.cid, curEx(b).line);
+        drawControls();
+      }
+      async function act(style, aiBonus, freeText, aiReply) {
+        if (busy) return;
+        busy = true;
+        styleRow.classList.add('dim');
+        const r = calcHit(b, style, selCard, aiBonus);
+        const tLine = freeText || (r.m === 'hit' && b.topic.hitLines && b.topic.hitLines[style] && !b.usedHit[style]
+          ? (b.usedHit[style] = 1, b.topic.hitLines[style])
+          : rand(D.TAITAI_LINES[style]).replace('{n}', c.name));
+        if (selCard) { const cd = D.CARDS[selCard]; line('sys', `🃏 你亮出了「${cd.name}」：${cd.desc}`); }
+        line('tn', tLine);
+        await sleep(450);
+        const tag = r.m === 'hit' ? '克制！' : r.m === 'weak' ? '被克…' : '普通';
+        line('sys', `${D.STYLES[style].icon}${style} ${tag} 破防 +${r.v}${aiBonus ? `（切题 +${aiBonus}）` : ''}`, 'dmg ' + r.m);
+        if (r.m === 'weak') addGrudge(b.cid, 5);
+        if (selCard) { S.cards = S.cards.filter((x) => x !== selCard); S.used.push(selCard); selCard = null; }
+        b.prog += r.v;
+        let broke = 0;
+        while (b.prog >= b.hp && b.layer < 3) { b.prog -= b.hp; b.layer++; broke++; }
+        b.round++;
+        drawStatus();
+        await sleep(400);
+        line(b.cid, aiReply || rand(c.react[r.m]));
+        if (broke) {
+          L.classList.add('shake'); setTimeout(() => L.classList.remove('shake'), 400);
+          for (let i = b.layer - broke; i < b.layer; i++) if (i < 2) { await sleep(450); line(b.cid, c.break[i], 'break'); }
+        }
+        await sleep(500);
+        if (b.layer >= 3) return finish('win');
+        if (b.round >= b.max) return finish(b.layer > 0 ? 'partial' : 'lose');
+        busy = false;
+        styleRow.classList.remove('dim');
+        exLine();
+      }
+      function openFree() {
+        if (busy) return;
+        const used = S.weekFlags.aiUsed || 0;
+        const M = el('div', { class: 'layer modal' });
+        const ta = el('textarea', { rows: 3, maxlength: 60, placeholder: `对${c.short}说点什么……（例：哟，三个亿，你这 PPT 可真值钱）` });
+        M.append(el('div', { class: 'card' },
+          el('h3', null, '✍️ 自由训话'),
+          el('p', { class: 'muted' }, `本周免费 ${Math.max(0, 3 - used)} / 3 次。Demo 版用本地规则判定你的训话方式和切题度；正式版接入平台 AI，${c.short}会用 AI 回嘴。`),
+          ta,
+          el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => M.remove() }, '取消'),
+            el('button', { class: 'btn primary', onclick: async () => {
+              const text = ta.value.trim();
+              if (!text) return;
+              if (used >= 3) { toast('本周免费次数已用完（正式版可用星光币）'); return; }
+              S.weekFlags.aiUsed = used + 1;
+              M.remove();
+              const j = await judgeFree(text, b);
+              const bonus = Math.round(j.relevance * 25);
+              line('sys', `🤖 判定为「${j.style}」，切题度 ${Math.round(j.relevance * 100)}%`);
+              act(j.style, bonus, text, j.reply);
+            } }, '说！'))));
+        $('#overlay').append(M);
+        setTimeout(() => ta.focus(), 50);
+      }
+      async function finish(res) {
+        styleRow.innerHTML = ''; cardRow.innerHTML = ''; hint.textContent = ''; freeBtn.remove(); exBox.innerHTML = '';
+        const tid = b.topicId;
+        const eff = [];
+        if (res === 'win') {
+          S.prestige = clamp(S.prestige + 5, 0, 100); eff.push('威望 +5');
+          if (b.topic.generic) {
+            addFav(b.cid, 10); eff.push(`${c.short}好感 +10`);
+            if (ch(b.cid).state === '嘴硬') ch(b.cid).state = '心虚';
+            ch(b.cid).secret = true; eff.push('看穿了秘密（见族谱）');
+          } else if (!b.topic.tutorial) {
+            S.topicsDone[tid] = true;
+            addFav(b.cid, 10);
+            if (settleChar(b.cid)) eff.push(`${c.short}已理顺，金珠 +1`);
+            if (tid === 'qh_meta') { S.fund += 0.5; S.flags.bossWin = true; eff.push('追回资金 +0.5 亿'); }
+          }
+        } else if (res === 'partial') {
+          if (ch(b.cid).state === '嘴硬') ch(b.cid).state = '心虚';
+          addFav(b.cid, -5); eff.push(`${c.short}进入「心虚」`);
+          if (!b.topic.generic && !b.topic.tutorial) S.topicsDone[tid] = true;
+        } else {
+          S.prestige = clamp(S.prestige - 5, 0, 100); addGrudge(b.cid, 10); eff.push('威望 −5', `${c.short}怨气 +10`);
+          line(b.cid, c.lose);
+          if (!b.topic.generic && !b.topic.tutorial) S.topicsDone[tid] = true;
+        }
+        if (b.topic.tutorial && res !== 'win') { S.prestige = 30; }
+        const label = { win: '🎉 打脸成功！', partial: '😤 不完全胜利', lose: '💀 被反咬了' }[res];
+        L.append(el('div', { class: 'lec-result ' + res }, el('h3', null, label), el('p', null, eff.join('，') || (b.topic.tutorial ? '教学完成' : '')),
+          el('button', { class: 'btn primary', 'data-bot': 'lec-done', onclick: async () => {
+            L.remove();
+            const winScene = res === 'win' ? b.topic.win : (b.topic.tutorial ? b.topic.win : null);
+            if (winScene) await showScene(winScene, true);
+            render();
+            resolve(res);
+          } }, '继续')));
+        save();
+      }
+      exLine();
+    });
+  }
+
+  // ---------- 周流程 ----------
+  async function startWeek(n) {
+    S.week = n;
+    S.ap = S.nextAp || 3;
+    S.weekFlags = {};
+    S.phase = 'morning';
+    tab = 'chat';
+    render();
+    await morningChat(n);
+    const ev = D.WEEKS[n].event;
+    if (ev && ev !== 'boss') await playStory(ev);
+    S.phase = 'action';
+    tab = 'home';
+    save();
+    render();
+  }
+  async function morningChat(n) {
+    const msgs = D.WEEKS[n].chat;
+    const L = el('div', { class: 'layer chat-layer' });
+    const list = el('div', { class: 'chat-list' });
+    const btn = el('button', { class: 'btn primary', 'data-bot': 'chat-done', disabled: true }, '看完了');
+    L.append(el('div', { class: 'chat-head' }, '姜家相亲相爱一家人（11）', el('small', null, `第 ${n} 周 · 晨报`)), list, btn);
+    $('#overlay').append(L);
+    let skip = false;
+    L.addEventListener('click', () => (skip = true));
+    for (const [who, text] of msgs) {
+      S.chat.push({ week: n, who, text });
+      list.append(chatMsg(who, text));
+      list.scrollTop = list.scrollHeight;
+      if (!skip) await sleep(380);
+    }
+    btn.disabled = false;
+    await new Promise((r) => btn.addEventListener('click', r, { once: true }));
+    L.remove();
+  }
+  function chatMsg(who, text) {
+    if (who === 'sys') return el('div', { class: 'cm sys' }, text);
+    const me = who === 'tn';
+    return el('div', { class: 'cm' + (me ? ' me' : '') }, avatar(who, 'sm'), el('div', null, el('div', { class: 'cm-name' }, D.CHARS[who].name), el('div', { class: 'cm-bub' }, text)));
+  }
+
+  // ---------- 老宅（行动） ----------
+  function viewHome(v) {
+    const actions = [
+      { k: 'audit', i: '🧾', n: '验牌 · 查账', d: '找出账本里的异常', cost: 1, fn: actAudit },
+      { k: 'spy', i: '🕵️', n: '派侦探', d: '5 万 · 家宴前交回把柄', cost: 1, fn: actSpy },
+      { k: 'talk', i: '🫖', n: '谈心', d: '好感 +，可能触发支线', cost: 1, fn: actTalk },
+      { k: 'shrine', i: '🕯️', n: '祠堂上香', d: '威望 +3', cost: 1, fn: actShrine },
+      { k: 'shop', i: '🧋', n: '逛街', d: '3 万 · 心情 +，爱你老己', cost: 1, fn: actShop },
+      { k: 'school', i: '🎓', n: '上学', d: '第二章开放', cost: 1, locked: true, fn: () => toast('第二章开放：海城大学 × 糖糖 × 陆砚') },
+    ];
+    const top = el('div', { class: 'home-top' },
+      el('div', { class: 'home-hint' }, '📜 ', WEEK_HINTS[S.week] || ''),
+      el('div', { class: 'house' }, ...KIDS.map((k) => el('div', { class: 'house-kid' + (ch(k).state === '已理顺' ? ' ok' : '') }, avatar(k, 'sm'), el('span', null, D.CHARS[k].short)))));
+    setBg(top, 'bg_house');
+    v.append(top);
+    const grid = el('div', { class: 'act-grid' });
+    actions.forEach((a) => grid.append(el('button', {
+      class: 'act' + (a.locked ? ' locked' : ''), 'data-bot': a.locked ? null : 'act', 'data-act': a.k,
+      disabled: !a.locked && S.ap < a.cost ? true : null,
+      onclick: () => (a.locked ? a.fn() : doAction(a)),
+    }, el('span', { class: 'act-i' }, a.locked ? '🔒' : a.i), el('b', null, a.n), el('small', null, a.d))));
+    v.append(grid);
+    if (S.cards.length) v.append(el('div', { class: 'my-cards' }, el('h4', null, '🃏 我的把柄卡'), ...S.cards.map((c) => el('div', { class: 'pcard static' }, D.CARDS[c].icon + ' ' + D.CARDS[c].name, el('small', null, D.CARDS[c].desc)))));
+    if (S.spies.length) v.append(el('div', { class: 'spy-note' }, '🕵️ 侦探在跟踪：', S.spies.map((x) => D.CHARS[x].short).join('、'), '（家宴前交回）'));
+    v.append(el('button', { class: 'btn primary big dinner', 'data-bot': 'dinner', onclick: goDinner }, S.week === D.MAX_WEEK ? '🍲 家宴 · Boss 战' : '🍲 去家宴（结束本周）', S.ap > 0 ? el('small', null, `还剩 ${S.ap} 点精力`) : null));
+  }
+  async function doAction(a) {
+    if (S.ap < a.cost) return;
+    const ok = await a.fn();
+    if (ok === false) return;
+    S.ap -= a.cost;
+    save();
+    render();
+  }
+  function ask(text) {
+    return new Promise((res) => {
+      const M = el('div', { class: 'layer modal' });
+      const done = (v) => { M.remove(); res(v); };
+      M.append(el('div', { class: 'card' }, el('p', null, text),
+        el('div', { class: 'row' }, el('button', { class: 'btn', onclick: () => done(false) }, '再想想'), el('button', { class: 'btn primary', 'data-bot': 'ask-yes', onclick: () => done(true) }, '确定'))));
+      $('#overlay').append(M);
+    });
+  }
+  function pickChar(title, filter, extra) {
+    return new Promise((res) => {
+      const M = el('div', { class: 'layer modal' });
+      const list = el('div', { class: 'pick-list' });
+      KIDS.filter(filter || (() => true)).forEach((k) => list.append(el('button', { class: 'pick', 'data-bot': 'pick', onclick: () => { M.remove(); res(k); } },
+        avatar(k, 'sm'), el('div', null, el('b', null, D.CHARS[k].name), el('small', null, extra ? extra(k) : `好感 ${ch(k).fav} · ${ch(k).state}`)))));
+      M.append(el('div', { class: 'card' }, el('h3', null, title), list, el('button', { class: 'btn', onclick: () => { M.remove(); res(null); } }, '取消')));
+      $('#overlay').append(M);
+    });
+  }
+  async function actShrine() {
+    S.prestige = clamp(S.prestige + 3, 0, 100);
+    await playLines([['zb', rand(['太奶奶，香点上了。列祖列宗看着呢。', '祠堂的牌位，我每天都擦。', '老爷子要是看见您这样，怕是要吓一跳。'])]]);
+    toast('威望 +3');
+  }
+  async function actShop() {
+    if (S.cash < 3) { toast('私房钱不够了'); return false; }
+    S.cash -= 3;
+    S.mood = clamp(S.mood + 10, 0, 100);
+    S.weekFlags.selfCare = true;
+    if (!S.flags.shopped) await playStory('shopping');
+    else { await playLines([[null, rand(['你给自己买了一件卫衣。上面印着「别惹我，我有算盘」。', '你在商场抓了一次娃娃，没抓到，又抓了一次。', '你试了一支口红。柜姐说：「妹妹皮肤真好。」'])]]); }
+    toast('心情 +10');
+  }
+  async function actTalk() {
+    const k = await pickChar('🫖 找谁谈心？');
+    if (!k) return false;
+    const c = D.CHARS[k];
+    if (k === 'sy' && S.week >= 2 && !S.flags.kitchen) { await playStory('kitchen'); return; }
+    const t = ch(k).talks;
+    await playLines([[k, c.talk[t % c.talk.length]]]);
+    ch(k).talks++;
+    addFav(k, 8);
+    if (ch(k).talks >= 2 && !ch(k).secret && !c.secret.startsWith('？')) {
+      ch(k).secret = true;
+      await playLines([[null, `你发现了${c.short}的秘密：${c.secret}`]]);
+    }
+    toast(`${c.short}好感 +8`);
+  }
+  async function actSpy() {
+    if (S.cash < 5) { toast('私房钱不够了'); return false; }
+    const k = await pickChar('🕵️ 跟踪谁？', (k) => !S.spies.includes(k) && !S.cards.includes(D.SPY_RESULT[k]) && !S.used.includes(D.SPY_RESULT[k]), (k) => '可能获得：' + (D.CARDS[D.SPY_RESULT[k]].name));
+    if (!k) return false;
+    S.cash -= 5;
+    S.spies.push(k);
+    toast(`侦探出发了，家宴前回报`);
+  }
+  async function actAudit() {
+    const avail = Object.keys(D.LEDGERS).filter((id) => S.ledgers[id] && !S.ledgersDone[id]);
+    if (!avail.length) { toast(S.week < 2 ? '还没有可查的账本（第 2 周解锁）' : '暂时没有新的账本'); return false; }
+    const id = avail[0];
+    const res = await ledgerGame(id);
+    S.ledgersDone[id] = true;
+    if (res) {
+      const r = D.LEDGERS[id].reward;
+      if (r.card) { S.cards.push(r.card); toast(`获得把柄卡「${D.CARDS[r.card].name}」`); }
+      if (r.fund) { S.fund += r.fund; toast(`追回资金 +${r.fund} 亿`); }
+    } else toast('账做得太好了，没查出来');
+  }
+  function ledgerGame(id) {
+    return new Promise((res) => {
+      const lg = D.LEDGERS[id];
+      let time = 30, found = new Set(), hintUsed = false, over = false;
+      const M = el('div', { class: 'layer ledger' });
+      const timer = el('div', { class: 'lg-timer' });
+      const rows = el('div', { class: 'lg-rows' });
+      const msg = el('div', { class: 'lg-msg' }, '点出 2 处可疑的账目。点错扣 3 秒。');
+      const hintBtn = el('button', { class: 'btn', onclick: () => {
+        if (hintUsed) return;
+        hintUsed = true;
+        const i = lg.bad.find((x) => !found.has(x));
+        rows.children[i].classList.add('hinted');
+        hintBtn.disabled = true;
+        msg.textContent = '🧮 老算盘「哒」地响了一声。';
+      } }, '🧮 老算盘提示（1 次）');
+      lg.rows.forEach((r, i) => rows.append(el('button', { class: 'lg-row', 'data-bad': lg.bad.includes(i) ? '1' : null, 'data-bot': 'lg', onclick: (e) => tap(i, e.currentTarget) },
+        el('span', null, r[0]), el('span', null, r[1], el('small', null, r[2])), el('b', null, r[3]))));
+      M.append(el('div', { class: 'card lg-card' }, el('h3', null, '🧾 我要验牌'), el('div', { class: 'lg-sub' }, lg.title), timer, rows, msg, hintBtn));
+      $('#overlay').append(M);
+      const iv = setInterval(() => { if (over) return; time--; draw(); if (time <= 0) end(false); }, 1000);
+      function draw() { timer.textContent = `⏱ ${Math.max(0, time)} 秒`; timer.classList.toggle('low', time <= 8); }
+      function tap(i, node) {
+        if (over || found.has(i)) return;
+        if (lg.bad.includes(i)) {
+          found.add(i);
+          node.classList.add('found');
+          node.append(el('em', null, '❗' + lg.why[lg.bad.indexOf(i)]));
+          if (found.size === lg.bad.length) end(true);
+        } else { time -= 3; node.classList.add('wrong'); setTimeout(() => node.classList.remove('wrong'), 400); draw(); }
+      }
+      function end(win) {
+        over = true;
+        clearInterval(iv);
+        msg.textContent = win ? '✅ 验牌成功！这账，有问题。' : '⌛ 时间到。';
+        hintBtn.remove();
+        M.querySelector('.lg-card').append(el('button', { class: 'btn primary', 'data-bot': 'lg-done', onclick: () => { M.remove(); res(win); } }, '继续'));
+      }
+      draw();
+    });
+  }
+  async function playLines(lines) {
+    vnDepth++;
+    try { for (const [who, t] of lines) await (who ? say(who, t) : say(null, t, 'narr')); }
+    finally { vnDepth--; if (vnDepth === 0) closeVN(); }
+  }
+
+  // ---------- 家宴 ----------
+  async function goDinner() {
+    if (S.ap > 0 && !(await ask(`还剩 ${S.ap} 点精力没用，确定去家宴吗？`))) return;
+    S.phase = 'dinner';
+    // 侦探回报
+    for (const k of S.spies) {
+      const card = D.SPY_RESULT[k];
+      if (!S.cards.includes(card) && !S.used.includes(card)) S.cards.push(card);
+      await playLines([[null, `🕵️ 侦探回报（${D.CHARS[k].short}）：${D.CARDS[card].desc}`]]);
+      toast(`获得把柄卡「${D.CARDS[card].name}」`);
+    }
+    S.spies = [];
+    render();
+    if (S.week === D.MAX_WEEK) {
+      await playStory('boss_pre');
+      const r = await runLecture('qh_meta');
+      await playStory(r === 'win' ? 'boss_win' : 'boss_lose');
+      await settle(true);
+      S.phase = 'end';
+      save();
+      showEnd();
+      return;
+    }
+    const choice = await dinnerPick();
+    if (choice === 'eat') {
+      KIDS.forEach((k) => { addFav(k, 3); addGrudge(k, -5); });
+      S.mood = clamp(S.mood + 5, 0, 100);
+      await playLines([[null, '今天只吃饭。守业给你夹了一块酱鸭，子轩难得没看手机。'], ['tn', '吃吧，凉了就不好吃了。']]);
+      toast('全家好感 +3，怨气 −5');
+    } else if (choice) {
+      await runLecture(choice.topic, choice.cid);
+    }
+    await settle(false);
+    await startWeek(S.week + 1);
+  }
+  function dinnerPick() {
+    return new Promise((res) => {
+      const M = el('div', { class: 'layer modal' });
+      const list = el('div', { class: 'pick-list' });
+      KIDS.forEach((k) => {
+        const topics = Object.keys(D.TOPICS).filter((t) => D.TOPICS[t].char === k && S.topics[t] && !S.topicsDone[t] && !D.TOPICS[t].tutorial);
+        const btns = topics.map((t) => D.TOPICS[t].boss
+          ? el('button', { class: 'tp locked', onclick: () => toast(`第 ${D.MAX_WEEK} 周家宴 · Boss 战`) }, '🔒 ' + D.TOPICS[t].title)
+          : el('button', { class: 'tp hot', 'data-bot': 'topic', onclick: () => { M.remove(); res({ topic: t, cid: k }); } }, '🔥 ' + D.TOPICS[t].title));
+        if (k !== 'sy' || ch('sy').state !== '已理顺') btns.push(el('button', { class: 'tp', onclick: () => { M.remove(); res({ topic: 'generic', cid: k }); } }, '最近表现'));
+        list.append(el('div', { class: 'pick dinner-row' }, avatar(k, 'sm'), el('div', null, el('b', null, D.CHARS[k].name, el('small', null, ` ${ch(k).state}`)), el('div', { class: 'tps' }, ...btns))));
+      });
+      M.append(el('div', { class: 'card tall' }, el('h3', null, `🍲 第 ${S.week} 周 · 家宴`), el('p', { class: 'muted' }, '选一个人训话。🔥 是剧情话题，奖励更多。'), list,
+        el('button', { class: 'btn', 'data-bot': 'eat', onclick: () => { M.remove(); res('eat'); } }, '🍚 今天只吃饭（全家好感 +，怨气 −）')));
+      $('#overlay').append(M);
+    });
+  }
+
+  // ---------- 结算 ----------
+  function bizRevenue(key) {
+    const bz = D.BIZ[key], st = S.biz[key];
+    if (!st.unlocked || !st.lead) return { v: 0, fit: 0 };
+    const c = D.CHARS[st.lead];
+    const sk = c.skill || { biz: 3, fit: 'none' };
+    const fit = sk.fit === bz.fitKey ? 1.5 : sk.fit === 'none' ? 0.6 : 1.0;
+    const v = bz.base * (sk.biz / 5) * fit * (1 - ch(st.lead).grudge / 200);
+    return { v, fit };
+  }
+  async function settle(final) {
+    const lines = [];
+    let dFund = 0;
+    for (const key in D.BIZ) {
+      const st = S.biz[key];
+      if (!st.unlocked) continue;
+      const r = bizRevenue(key);
+      if (st.lead) {
+        lines.push([`${D.BIZ[key].icon} ${D.BIZ[key].name}营收（${D.CHARS[st.lead].short}负责，${r.fit === 1.5 ? '放对位置 ×1.5' : r.fit === 0.6 ? '放错位置 ×0.6' : '普通'}）`, `+${r.v.toFixed(2)} 亿`]);
+        dFund += r.v;
+      } else lines.push([`${D.BIZ[key].icon} ${D.BIZ[key].name}没人负责`, '+0']);
+    }
+    if (S.biz.tech.lead === 'qh' && ch('qh').state !== '已理顺') { lines.push(['💸 元宇宙酱鸭继续烧钱（启航还在负责科技部）', '−0.20 亿']); dFund -= 0.2; }
+    S.fund += dFund;
+    S.cash += 10;
+    lines.push(['👛 太奶奶的退休金', '+10 万']);
+    if (!S.weekFlags.selfCare) { S.mood = clamp(S.mood - 6, 0, 100); lines.push(['💗 操心了一整周家事（本周没为自己做事）', '心情 −6']); }
+    KIDS.forEach((k) => addGrudge(k, -2));
+    lines.push(['🌙 一周过去，大家的怨气消了一点', '怨气 −2']);
+    S.nextAp = S.mood < 30 ? 2 : 3;
+    if (S.mood < 30) lines.push(['😮‍💨 太奶奶有点累了', '下周精力 −1']);
+    await new Promise((res) => {
+      const M = el('div', { class: 'layer modal' });
+      M.append(el('div', { class: 'card' }, el('h3', null, `📊 第 ${S.week} 周结算`),
+        el('div', { class: 'settle' }, ...lines.map(([a, b]) => el('div', { class: 'st-row' }, el('span', null, a), el('b', { class: b.startsWith('−') || b.includes('−') ? 'neg' : 'pos' }, b)))),
+        el('div', { class: 'st-sum' }, `集团资金 ${fmtFund(S.fund)} · 金珠 ${S.gold} · 红珠 ${S.red}`),
+        el('button', { class: 'btn primary', 'data-bot': 'settle', onclick: () => { M.remove(); res(); } }, final ? '查看结果' : '下一周')));
+      $('#overlay').append(M);
+    });
+    if (!final && S.week === 3 && !S.flags.kitchen) await playStory('kitchen');
+    render();
+  }
+
+  // ---------- 结束 ----------
+  function showEnd() {
+    S.phase = 'end';
+    tab = 'home';
+    render();
+    document.title = 'DEMO_END';
+  }
+  function viewEnd(v) {
+    const settled = KIDS.filter((k) => ch(k).state === '已理顺').map((k) => D.CHARS[k].short);
+    v.append(el('div', { class: 'end' },
+      artUrl('key_title') ? el('img', { class: 'end-key', src: artUrl('key_title'), alt: '' }) : null,
+      el('h2', null, S.flags.bossWin ? '第一章 · 我要验牌 · 完' : '第一章 · 完（未完全胜利）'),
+      el('p', { class: 'muted' }, S.flags.bossWin ? '启航招了。做假账的，是美琴。' : '启航没有松口，但你已经看见了美琴的那个眼神。'),
+      el('div', { class: 'end-stats' },
+        el('div', null, el('b', null, fmtFund(S.fund)), el('small', null, '集团资金')),
+        el('div', null, el('b', null, S.prestige), el('small', null, '威望')),
+        el('div', null, el('b', null, `${S.gold} / ${S.red}`), el('small', null, '金珠 / 红珠')),
+        el('div', null, el('b', null, `${S.scenes.length} / ${Object.keys(D.SCENES).length}`), el('small', null, '名场面'))),
+      el('p', null, '已理顺：', settled.length ? settled.join('、') : '还没有'),
+      el('div', { class: 'next-ch' }, el('h4', null, '第二章预告 · 家族群炸了'),
+        el('p', null, '太奶奶入学海城大学，和曾孙女糖糖成了同学。糖糖要嫁给说唱歌手，全家炸锅——可真正的骗子，是另一个人。码头边，一个和初恋长得一模一样的年轻人，回头看了她一眼。')),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn', onclick: () => { tab = 'scenes'; render(); } }, '🎬 名场面册'),
+        el('button', { class: 'btn primary', 'data-bot': 'restart', onclick: () => { localStorage.removeItem(SAVE_AUTO); startNew(); } }, '再玩一次'))));
+  }
+
+  // ---------- 其他页面 ----------
+  function viewChat(v) {
+    const list = el('div', { class: 'chat-list static' });
+    let wk = 0;
+    S.chat.forEach((m) => {
+      if (m.week !== wk) { wk = m.week; list.append(el('div', { class: 'cm-week' }, `—— 第 ${wk} 周 ——`)); }
+      list.append(chatMsg(m.who, m.text));
+    });
+    v.append(el('div', { class: 'page-h' }, '💬 姜家相亲相爱一家人（11）'), list);
+  }
+  function viewTree(v) {
+    v.append(el('div', { class: 'page-h' }, '🌳 族谱'));
+    [['子辈（辈分差 1 代）', ['sy', 'mq']], ['孙辈（辈分差 2 代）', ['qh', 'qy', 'qm', 'wzh']], ['曾孙辈（辈分差 3 代）', ['zx', 'tt']]].forEach(([g, ks]) => {
+      v.append(el('h4', { class: 'gen' }, g));
+      ks.forEach((k) => {
+        const c = D.CHARS[k], s = ch(k);
+        v.append(el('div', { class: 'tree-card' + (s.state === '已理顺' ? ' ok' : '') },
+          avatar(k),
+          el('div', { class: 'tc-body' },
+            el('div', { class: 'tc-h' }, el('b', null, c.name), el('small', null, ` ${c.age} 岁 · ${c.role}`), el('span', { class: 'badge b-' + s.state }, s.state)),
+            el('div', { class: 'tc-intro' }, c.intro),
+            el('div', { class: 'meters' },
+              el('label', null, '好感', el('span', { class: 'meter fav' }, el('i', { style: `width:${(s.fav + 100) / 2}%` })), s.fav),
+              el('label', null, '怨气', el('span', { class: 'meter grudge' }, el('i', { style: `width:${s.grudge}%` })), s.grudge)),
+            el('div', { class: 'tc-secret' }, '🔍 秘密：', s.secret ? c.secret : '？？？（谈心 2 次或训话可能发现）'))));
+      });
+    });
+  }
+  function viewBiz(v) {
+    v.append(el('div', { class: 'page-h' }, '🏢 姜氏集团'), el('p', { class: 'muted pad' }, '把对的人放在对的位置：营收 = 基础 × 能力 × 适配（放对 ×1.5 / 放错 ×0.6）× 怨气折损。每周只能调整一次岗位。'));
+    for (const key in D.BIZ) {
+      const bz = D.BIZ[key], st = S.biz[key];
+      if (!st.unlocked) { v.append(el('div', { class: 'biz-card locked' }, el('b', null, '🔒 ', bz.name), el('small', null, '剧情解锁'))); continue; }
+      const r = bizRevenue(key);
+      const sel = el('select', { 'aria-label': bz.name + '负责人', disabled: S.weekFlags.assigned || S.phase === 'end' ? true : null, onchange: (e) => {
+        st.lead = e.target.value || null; S.weekFlags.assigned = true; save(); render(); toast('岗位已调整（本周不能再改）');
+      } }, el('option', { value: '' }, '— 空缺 —'), ...KIDS.filter((k) => k !== 'mq').map((k) => el('option', { value: k, selected: st.lead === k ? true : null }, D.CHARS[k].name)));
+      v.append(el('div', { class: 'biz-card' },
+        el('div', { class: 'biz-h' }, el('b', null, bz.icon, ' ', bz.name), el('span', null, `预计周营收 ${r.v.toFixed(2)} 亿`)),
+        el('label', null, '负责人：', sel),
+        key === 'tech' && st.lead === 'qh' && ch('qh').state !== '已理顺' ? el('p', { class: 'warn-t' }, '⚠️ 启航负责期间，元宇宙酱鸭每周烧钱 0.2 亿') : null,
+        key === 'tech' ? el('p', { class: 'muted' }, '小提示：仓库里有个人，三年前就写好了科技部的改革方案。') : null));
+    }
+  }
+  function viewScenes(v) {
+    v.append(el('div', { class: 'page-h' }, `🎬 名场面册（${S.scenes.length} / ${Object.keys(D.SCENES).length}）`));
+    const g = el('div', { class: 'scene-grid' });
+    Object.keys(D.SCENES).forEach((id) => {
+      const got = S.scenes.includes(id);
+      g.append(el('button', { class: 'scene-slot' + (got ? ' got' : ''), onclick: () => got && showScene(id, false) }, got ? D.SCENES[id].title : '？？？', el('small', null, D.SCENES[id].ep)));
+    });
+    v.append(g);
+  }
+  function openSettings() {
+    const M = el('div', { class: 'layer modal' });
+    const slots = el('div', { class: 'slots' });
+    [1, 2, 3].forEach((i) => {
+      const s = load(SAVE_SLOT(i));
+      slots.append(el('div', { class: 'slot' },
+        el('span', null, `存档 ${i}：`, s ? `第 ${s.week} 周 · ${new Date(s.savedAt).toLocaleString('zh-CN', { hour12: false })}` : '空'),
+        el('button', { class: 'btn sm', onclick: () => { if (S.phase !== 'action') { toast('只能在行动阶段存档'); return; } save(SAVE_SLOT(i)); M.remove(); toast('已存档'); } }, '存'),
+        s ? el('button', { class: 'btn sm', onclick: () => { M.remove(); closeAllLayers(); resume(s); } }, '读') : null));
+    });
+    M.append(el('div', { class: 'card' }, el('h3', null, '⚙️ 存档'),
+      el('p', { class: 'muted' }, '每次行动后自动存档。正式版接入平台云存档，并与本地双写。'),
+      slots,
+      el('div', { class: 'row' },
+        el('button', { class: 'btn', onclick: async () => { if (await ask('回到标题？当前进度保留在自动存档里。')) { M.remove(); closeAllLayers(); showTitle(); } } }, '回到标题'),
+        el('button', { class: 'btn primary', onclick: () => M.remove() }, '关闭'))));
+    $('#overlay').append(M);
+  }
+  function closeAllLayers() { $('#overlay').innerHTML = ''; vnLayer = null; vnDepth = 0; }
+
+  window.addEventListener('error', (e) => { (window.__errors = window.__errors || []).push(String(e.message)); });
+  window.addEventListener('unhandledrejection', (e) => { (window.__errors = window.__errors || []).push(String(e.reason)); });
+  window.__taitai = { get S() { return S; }, calcHit, makeBattle };
+  showTitle();
+})();
+
+  </script>
+</body>
+</html>
