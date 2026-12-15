@@ -308,25 +308,28 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; borde
 .vn.has-bg { background-size: cover; background-position: center; }
 .vn.has-bg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 12, 6, .05) 40%, rgba(20, 12, 6, .55)); pointer-events: none; }
 .vn > * { position: relative; }
-.por-img { height: min(62vh, 520px); max-width: 100%; object-fit: contain; object-position: bottom; margin-bottom: -10px; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent); mask-image: linear-gradient(180deg, #000 80%, transparent); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .45)); }
+.por-img { height: min(62vh, 520px); max-width: 100%; object-fit: contain; object-position: bottom; margin-bottom: -10px; }
 .vn-por:has(.por-img) .por-name { margin-top: -26px; }
 .lecture.has-bg { background-size: cover; background-position: center; }
 .lecture > *:not(.lec-result):not(.lec-por) { position: relative; z-index: 1; }
 .lecture > .lec-result { z-index: 2; }
-.lecture > .lec-por { position: absolute; right: -60px; top: 70px; height: 62%; opacity: .32; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
-.lecture.shake > .lec-por { opacity: .55; }
+.lecture > .lec-por { position: absolute; right: -60px; top: 70px; height: 62%; opacity: 1; pointer-events: none; }
+.lecture.shake > .lec-por { opacity: 1; }
 .home-top.has-bg { background-size: cover; background-position: center 60%; padding-top: 110px; position: relative; overflow: hidden; }
 .home-top.has-bg::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(255, 250, 240, .96) 62%); }
 .home-top > * { position: relative; }
 .title-key { width: 100%; max-width: 300px; border-radius: 16px; box-shadow: 0 0 0 3px var(--gold), 0 14px 30px rgba(0, 0, 0, .3); }
 .poster-art { position: relative; width: 100%; height: 46%; margin-top: 8px; }
-.poster-art img { position: absolute; bottom: 0; object-fit: contain; object-position: bottom; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.poster-art img { position: absolute; bottom: 0; object-fit: contain; object-position: bottom; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
 .poster-art .pa-kid { left: -6%; height: 100%; width: 62%; filter: saturate(.9); }
 .poster-art .pa-tn { right: -6%; height: 108%; width: 62%; }
 
 .choice-btn.off { opacity: .55; display: flex; flex-direction: column; align-items: flex-start; }
 .choice-btn small { font-weight: 400; font-size: 12px; color: var(--muted); }
 .end-key { width: 100%; height: 180px; object-fit: cover; object-position: 50% 42%; border-radius: 14px; box-shadow: 0 0 0 2px var(--gold); }
+#sndbar { position: absolute; right: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 60; display: flex; gap: 6px; }
+#sndbar button { min-width: 40px; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(255, 240, 214, .3); background: rgba(20, 12, 6, .6); color: #fff7ed; font-size: 15px; line-height: 1; }
+#sndbar button.off { opacity: .55; }
 
 </style>
 </head>
@@ -946,6 +949,8 @@ window.DATA = (function () {
   }
   // 美术：art/manifest.js 列出已生成的图片；没有的继续用 emoji 占位
   const ART = window.ART_READY || {};
+  // 预加载+预解码全部美术图，避免首次绘制掉帧
+  Object.values(window.ART_READY || {}).forEach((f) => { try { const i = new Image(); i.src = 'art/' + f; if (i.decode) i.decode().catch(() => {}); } catch (e) {} });
   const artUrl = (id) => (ART[id] ? `art/${ART[id]}` : null);
   let tnPor = 'tn';
   const porId = (id) => (id === 'tn' ? 'por_' + tnPor : 'por_' + id);
@@ -1110,6 +1115,7 @@ window.DATA = (function () {
   }
   async function say(who, text, kind) {
     const L = ensureVN();
+    ttsSpeak(text);
     const box = $('.vn-box', L);
     if (kind === 'inner') setStage('tn'); else if (kind !== 'narr') setStage(who); else setStage();
     box.className = 'vn-box' + (kind ? ' ' + kind : '');
@@ -1885,6 +1891,88 @@ window.DATA = (function () {
     $('#overlay').append(M);
   }
   function closeAllLayers() { $('#overlay').innerHTML = ''; vnLayer = null; vnDepth = 0; }
+
+  // ---------- 音乐与语音 ----------
+  let AC = null, bgmMaster = null, bgmTimer = null, nextAt = 0, step = 0;
+  let bgmOn = localStorage.getItem('tt_bgm') !== '0';
+  let ttsOn = localStorage.getItem('tt_tts') !== '0';
+  let ttsVoice = null, ttsBroken = !('speechSynthesis' in window);
+  const NOTE = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const MELODY = [60, 62, 64, 67, 69, 67, 64, 62, 60, 62, 64, 67, 72, 69, 67, 64];
+  function initAC() {
+    if (AC) return;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    bgmMaster = AC.createGain();
+    bgmMaster.gain.value = bgmOn ? 0.055 : 0;
+    bgmMaster.connect(AC.destination);
+    nextAt = AC.currentTime + 0.15;
+    bgmTimer = setInterval(bgmTick, 200);
+  }
+  function pluck(t, midi, dur, v, type) {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'triangle';
+    o.frequency.value = NOTE(midi);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bgmMaster);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function bgmTick() {
+    if (!AC || AC.state !== 'running' || !bgmOn) return;
+    const beat = 0.42;
+    while (nextAt < AC.currentTime + 0.5) {
+      pluck(nextAt, MELODY[step % MELODY.length], 0.55, 0.5);
+      if (step % 4 === 0) pluck(nextAt, step % 16 === 0 ? 36 : 41, 1.4, 0.35, 'sine');
+      nextAt += beat; step++;
+    }
+  }
+  function pickVoice() {
+    if (ttsBroken || !('speechSynthesis' in window)) { ttsBroken = true; return; }
+    const vs = speechSynthesis.getVoices() || [];
+    if (!vs.length) return; // 音色列表还没就绪，等 voiceschanged
+    const zh = vs.find((v) => /^zh/i.test(v.lang) && /female|女|xiao|ting|mei|ya|yu/i.test(v.name)) || vs.find((v) => /^zh/i.test(v.lang));
+    if (zh) ttsVoice = zh;
+    else ttsBroken = true; // 没有中文音色，降级关闭
+    updSndBar();
+  }
+  function ttsSpeak(text) {
+    if (!ttsOn || ttsBroken) return;
+    if (!ttsVoice) pickVoice();
+    if (!ttsVoice) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' '));
+      if (ttsVoice) u.voice = ttsVoice;
+      u.lang = ttsVoice ? ttsVoice.lang : 'zh-CN';
+      u.rate = 1; u.pitch = 1.05; u.volume = 0.9;
+      speechSynthesis.speak(u);
+    } catch (e) { ttsBroken = true; }
+  }
+  let barEl = null, bB = null, bV = null;
+  function updSndBar() {
+    if (!bB) return;
+    bB.textContent = bgmOn ? '🔊' : '🔇';
+    bB.classList.toggle('off', !bgmOn);
+    bV.textContent = ttsBroken ? '🚫' : (ttsOn ? '🗣️' : '🤫');
+    bV.classList.toggle('off', !ttsOn || ttsBroken);
+  }
+  function buildSndBar() {
+    barEl = el('div', { id: 'sndbar' });
+    bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !bgmOn; localStorage.setItem('tt_bgm', bgmOn ? '1' : '0'); if (bgmMaster) bgmMaster.gain.value = bgmOn ? 0.055 : 0; if (bgmOn && AC) AC.resume(); updSndBar(); } }, bgmOn ? '🔊' : '🔇');
+    bV = el('button', { onclick: (e) => { e.stopPropagation(); if (ttsBroken) { toast('这个浏览器没有中文语音，语音已关闭'); return; } ttsOn = !ttsOn; localStorage.setItem('tt_tts', ttsOn ? '1' : '0'); if (!ttsOn) speechSynthesis.cancel(); updSndBar(); } }, ttsOn ? '🗣️' : '🤫');
+    barEl.append(bB, bV);
+    $('#app').append(barEl);
+    updSndBar();
+  }
+  buildSndBar();
+  document.addEventListener('pointerdown', function firstSound() {
+    initAC();
+    if (AC && AC.state === 'suspended') AC.resume();
+    if (ttsOn && !ttsVoice && !ttsBroken) pickVoice();
+  }, { capture: true });
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
+  document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (bgmOn) AC.resume(); });
 
   window.addEventListener('error', (e) => { (window.__errors = window.__errors || []).push(String(e.message)); });
   window.addEventListener('unhandledrejection', (e) => { (window.__errors = window.__errors || []).push(String(e.reason)); });
