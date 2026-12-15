@@ -330,6 +330,7 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; borde
 #sndbar { position: absolute; right: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 60; display: flex; gap: 6px; }
 #sndbar button { min-width: 40px; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(255, 240, 214, .3); background: rgba(20, 12, 6, .6); color: #fff7ed; font-size: 15px; line-height: 1; }
 #sndbar button.off { opacity: .55; }
+#sndhint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; background: rgba(40, 25, 15, .92); color: #fff7ed; font-size: 14px; padding: 10px 18px; border-radius: 999px; cursor: pointer; animation: fadein .4s; }
 
 </style>
 </head>
@@ -1899,11 +1900,44 @@ window.DATA = (function () {
   let bgmOn = localStorage.getItem('tt_bgm') !== '0';
   let ttsOn = localStorage.getItem('tt_tts') !== '0';
   let ttsVoice = null, ttsBroken = !('speechSynthesis' in window);
-  let bgm = null;
+  let bgm = null, bgmFailed = false, hintEl = null;
   function playBgm() {
     if (!bgmOn) return;
-    if (!bgm) { try { bgm = new Audio('art/bgm.m4a'); bgm.loop = true; bgm.volume = 0.28; bgm.preload = 'auto'; } catch (e) { return; } }
+    if (bgmFailed) { startSynth(); return; }
+    if (!bgm) {
+      try {
+        bgm = new Audio('art/bgm.m4a'); bgm.loop = true; bgm.volume = 0.28; bgm.preload = 'auto';
+        bgm.addEventListener('error', () => { bgmFailed = true; try { bgm.pause(); } catch (e) {} bgm = null; if (bgmOn) { startSynth(); updSndBar(); } });
+      } catch (e) { bgmFailed = true; return; }
+    }
     bgm.play().catch(() => {});
+  }
+  // m4a 放不出时的兜底：WebAudio 合成小曲（音量同样很轻）
+  let synthAC = null, synthGain = null, synthTimer = null, synthNext = 0, synthStep = 0;
+  const SYNTH_MELODY = [60, 62, 64, 67, 69, 67, 64, 62, 60, 62, 64, 67, 72, 69, 67, 64];
+  function synthPluck(t, midi, dur, v, type) {
+    const o = synthAC.createOscillator(), g = synthAC.createGain();
+    o.type = type || 'triangle'; o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(synthGain); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function synthTick() {
+    if (!synthAC || synthAC.state !== 'running' || !bgmOn) return;
+    const beat = 0.42;
+    while (synthNext < synthAC.currentTime + 0.5) {
+      synthPluck(synthNext, SYNTH_MELODY[synthStep % SYNTH_MELODY.length], 0.55, 0.5);
+      if (synthStep % 4 === 0) synthPluck(synthNext, synthStep % 16 === 0 ? 36 : 41, 1.4, 0.35, 'sine');
+      synthNext += beat; synthStep++;
+    }
+  }
+  function startSynth() {
+    if (synthAC) { if (synthAC.state === 'suspended') synthAC.resume(); return; }
+    try { synthAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    synthGain = synthAC.createGain(); synthGain.gain.value = 0.055; synthGain.connect(synthAC.destination);
+    synthNext = synthAC.currentTime + 0.15;
+    synthTimer = setInterval(synthTick, 200);
   }
   function pickVoice() {
     if (ttsBroken || !('speechSynthesis' in window)) { ttsBroken = true; return; }
@@ -1937,7 +1971,7 @@ window.DATA = (function () {
   }
   function buildSndBar() {
     barEl = el('div', { id: 'sndbar' });
-    bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !bgmOn; localStorage.setItem('tt_bgm', bgmOn ? '1' : '0'); if (bgm) { if (bgmOn) bgm.play().catch(() => {}); else bgm.pause(); } updSndBar(); } }, bgmOn ? '🔊' : '🔇');
+    bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !bgmOn; localStorage.setItem('tt_bgm', bgmOn ? '1' : '0'); if (bgmOn) playBgm(); else { if (bgm) bgm.pause(); if (synthAC) synthAC.suspend(); } updSndBar(); } }, bgmOn ? '🔊' : '🔇');
     bV = el('button', { onclick: (e) => { e.stopPropagation(); if (ttsBroken) { toast('这个浏览器没有中文语音，语音已关闭'); return; } ttsOn = !ttsOn; localStorage.setItem('tt_tts', ttsOn ? '1' : '0'); if (!ttsOn) speechSynthesis.cancel(); updSndBar(); } }, ttsOn ? '🗣️' : '🤫');
     barEl.append(bB, bV);
     $('#app').append(barEl);
@@ -1948,6 +1982,12 @@ window.DATA = (function () {
     playBgm();
     if (ttsOn && !ttsVoice && !ttsBroken) pickVoice();
   }, { capture: true });
+  // 进页 4 秒还没声音：给一条可点击提示，点一下强制开声（含静音偏好被误存的情况）
+  setTimeout(() => { if (bgmOn !== null && (!bgm || bgm.paused) && !bgmFailed && !document.hidden) {
+    hintEl = el('div', { id: 'sndhint', onclick: (e) => { e.stopPropagation(); bgmOn = true; localStorage.setItem('tt_bgm', '1'); playBgm(); if (hintEl) { hintEl.remove(); hintEl = null; } updSndBar(); } }, '点一下任意位置开启声音');
+    $('#app').append(hintEl);
+  } }, 4000);
+  setInterval(() => { if (bgm && !bgm.paused && hintEl) { hintEl.remove(); hintEl = null; } }, 1000);
   if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
   document.addEventListener('visibilitychange', () => { if (!bgm) return; if (document.hidden) bgm.pause(); else if (bgmOn) bgm.play().catch(() => {}); });
 
