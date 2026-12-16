@@ -331,6 +331,10 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; borde
 #sndbar button { min-width: 40px; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(255, 240, 214, .3); background: rgba(20, 12, 6, .6); color: #fff7ed; font-size: 15px; line-height: 1; }
 #sndbar button.off { opacity: .55; }
 #sndhint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 60; background: rgba(40, 25, 15, .92); color: #fff7ed; font-size: 14px; padding: 10px 18px; border-radius: 999px; cursor: pointer; animation: fadein .4s; }
+.btn.ghost { width: 100%; margin-top: 8px; background: transparent; border-style: dashed; color: var(--muted); }
+.tree-card.outsider { border-style: dashed; background: #fffdf7; }
+/* 场景背景缺图时，剧情层用不透明暖色底，免得透出底下的页面 */
+.vn:not(.has-bg) { background: radial-gradient(circle at 50% 35%, #6b4428, #2a1a10 75%); }
 
 </style>
 </head>
@@ -423,7 +427,7 @@ window.DATA = (function () {
     },
     qm: {
       name: '姜启美', short: '启美', avatar: '🌸', color: '#e879a6', gen: 2, age: 38, role: '二孙女 · 全职太太',
-      intro: '恋爱脑，「志豪说……」', secret: '？？？', skill: { biz: 5, fit: 'hotel' },
+      intro: '恋爱脑，「志豪说……」', secret: '二十岁被美院录取，结婚后再没画过一张图。', skill: { biz: 5, fit: 'hotel' },
       pool: ['卖惨', '反咬'],
       excuse: { 卖惨: ['奶奶，我过得已经很难了……', '志豪他压力也很大的。'], 反咬: ['你们就是看不起志豪！', '奶奶，您根本不懂爱情。'] },
       react: { hit: ['……可是……', '（咬嘴唇）'], normal: ['奶奶……', '嗯。'], weak: ['（哭了）你们都欺负我！', '我要告诉志豪！'] },
@@ -433,7 +437,7 @@ window.DATA = (function () {
     },
     wzh: {
       name: '吴志豪', short: '志豪', avatar: '🕶️', color: '#64748b', gen: 2, age: 40, role: '孙女婿 · 「创业者」',
-      intro: '凤凰男，管启美要钱「创业」。', secret: '？？？', skill: { biz: 2, fit: 'none' },
+      intro: '凤凰男，管启美要钱「创业」。', secret: '在外面欠了一千万，债主是「鼎盛小贷」。', skill: { biz: 2, fit: 'none' },
       pool: ['甩锅', '画饼'],
       excuse: { 甩锅: ['都是合伙人坑我！', '是启美让我投的。'], 画饼: ['奶奶，这个项目下个月就回本了！', '我这次的赛道绝对风口！'] },
       react: { hit: ['（冷汗）奶奶，误会，都是误会。', '……'], normal: ['奶奶说得对，说得对。', '是是是。'], weak: ['您这是看不起我们农村人！', '启美，你看奶奶！'] },
@@ -453,7 +457,7 @@ window.DATA = (function () {
     },
     tt: {
       name: '姜糖糖', short: '糖糖', avatar: '🎧', color: '#d97706', gen: 3, age: 19, role: '曾孙女 · 海城大学大一',
-      intro: '痛包达人，戴着耳机，谁也不理。', secret: '？？？（第二章揭晓）',
+      intro: '痛包达人，戴着耳机，谁也不理。', secret: '小号签名是「想被人看见」。痛包上的吧唧，有一半是她自己画的。',
       pool: ['反咬', '卖惨'],
       excuse: { 反咬: ['你们根本不懂我！', '凭什么管我？'], 卖惨: ['这个家里没人在乎我。', '我就想安安静静追个星。'] },
       react: { hit: ['……哼。', '（摘下一只耳机）'], normal: ['哦。', '随便。'], weak: ['（把耳机戴回去）', '烦死了。'] },
@@ -461,6 +465,26 @@ window.DATA = (function () {
       lose: '（戴上耳机走了）',
       talk: ['你跟我差不多大，我叫你什么？太奶奶？还是……雪雪？', '这是我的痛包，里面都是我推。你不会懂的。', '（她戴着耳机，但悄悄把音量调小了）'],
     },
+    // —— 第二章 · 外人 ——
+    ly: {
+      name: '陆砚', short: '陆砚', avatar: '📐', color: '#0e7490', gen: 0, age: 24, role: '海城大学建筑系研究生', outsider: true,
+      intro: '说话慢，画图快。长得和 1944 年码头边的那个人，一模一样。', secret: '爷爷陆长风留下一本旧日记，最后几页，他一直没敢翻开。',
+    },
+    xbd: {
+      name: 'MC小板凳', short: '小板凳', avatar: '🎤', color: '#15803d', gen: 0, age: 21, role: '说唱歌手 · 姜记老店帮厨', outsider: true,
+      intro: '金链子是八十块的，歌词是真写的。', secret: '福利院长大。三年前守业在老店门口捡到他，收他做了徒弟。',
+    },
+    kv: {
+      name: 'Kevin 林', short: 'Kevin', avatar: '🥂', color: '#b45309', gen: 3, genLabel: '准曾孙女婿', age: 29, role: '「剑桥海归投资人」', outsider: true,
+      intro: '美琴介绍的「好人家」。朋友圈全是跑车、红酒和迪拜。', secret: '原名林建军，没去过剑桥，三年前是顾氏集团的司机。',
+      pool: ['画饼', '装傻', '反咬', '卖惨'],
+      excuse: { 画饼: ['婚后我会让糖糖过上迪拜一样的生活。'], 装傻: ['顾氏？没听说过。'], 反咬: ['您一个小姑娘，也敢替姜家做主？'], 卖惨: ['我是真心的……'] },
+      react: { hit: ['（笑容僵在脸上）奶奶，这……这是误会。', '（松了松领带）我、我可以解释。'], normal: ['奶奶真幽默～', '（举杯）奶奶，我敬您。'], weak: ['奶奶，您这样说，糖糖会伤心的。', '（冷笑）一家人，何必呢。'] },
+      break: ['……车是租的。可我对糖糖，是认真的。', '别、别说了！我说，我全说……'],
+      lose: '奶奶，您累了。订婚的事，改天再说。',
+      talk: [],
+    },
+    biao: { name: '彪哥', short: '彪哥', avatar: '🦍', color: '#78350f', gen: 0, age: 45, role: '鼎盛小贷 · 催收', outsider: true, intro: '真金链子，说话算数。', secret: '' },
   };
 
   // 训话话题
@@ -508,6 +532,51 @@ window.DATA = (function () {
       },
       win: 'empower', boss: true, hp: 130,
     },
+    // —— 第二章 ——
+    tt_rapper: {
+      char: 'tt', title: '说唱歌手', trap: 'tt_trap', noSettle: true, after: { any: 'tt_after_force' },
+      seq: [
+        { ex: '反咬', line: '你们根本不了解他！' },
+        { ex: '卖惨', line: '这个家里，从来没人问过我喜欢什么。' },
+        { ex: '反咬', line: '太奶奶，你年轻的时候，就没喜欢过谁吗？' },
+        { ex: '卖惨', line: '他是唯一一个……听我说话的人。' },
+        { ex: '反咬', line: '凭什么 Kevin 就行，他就不行？' },
+      ],
+    },
+    wzh_debt: {
+      char: 'wzh', title: '一千万赌债', hp: 120, cards: ['wzhdebt', 'loan', 'biao_iou', 'qmsign'],
+      winFx: 'wzh_win', after: { win: 'wzh_after_win', partial: 'wzh_after_lose', lose: 'wzh_after_lose' },
+      seq: [
+        { ex: '甩锅', line: '都是合伙人坑我！我是被人做局了！' },
+        { ex: '画饼', line: '奶奶，我下一把……不是，下一个项目，一定能回本！' },
+        { ex: '卖惨', line: '我一个农村出来的孩子，在这个家抬不起头啊！' },
+        { ex: '甩锅', line: '是启美说她家有钱，让我放开干的！' },
+        { ex: '反咬', line: '您一个十八岁的小姑娘，管得着我？' },
+      ],
+      hitLines: {
+        阴阳: '哟，被人做局了？人家做局，专挑你这种「投资天才」？',
+        雷霆: '吴志豪！姜家的门，不是提款机！',
+        摆烂: '行，回本。你说个数，回本那天，我请你吃酱鸭。',
+      },
+      win: 'nobank',
+    },
+    kv_boss: {
+      char: 'kv', title: '订婚宴', boss: true, hp: 130, cards: ['kv_car', 'kv_studio', 'kv_office', 'kv_driver', 'kv_gu', 'loan'],
+      winFx: 'kv_win',
+      seq: [
+        { ex: '画饼', line: '奶奶，婚后我会让糖糖过上迪拜一样的生活。' },
+        { ex: '装傻', line: '顾氏？没听说过。我做的是全球资产配置。' },
+        { ex: '反咬', line: '一个十八岁的小姑娘，也敢替姜家做主？' },
+        { ex: '卖惨', line: '我是真心喜欢糖糖的……为了她，我推掉了伦敦的项目。' },
+        { ex: '画饼', line: '婚礼我包了海城国金顶楼，到时候全城直播！' },
+      ],
+      hitLines: {
+        摆烂: '行，迪拜。那你先告诉我，你那辆跑车，这个月租金交了没？',
+        阴阳: '哟，全球资产配置？配置到我曾孙女的股份上来了？',
+        雷霆: '林什么 Kevin！戒指收回去！',
+      },
+      win: 'rented',
+    },
   };
 
   // 通用话题（任何人都能训，奖励较低）
@@ -522,6 +591,12 @@ window.DATA = (function () {
     iamit: { title: '我就是', line: '百岁老人长寿秘诀？\n我就是。', ep: '第 4 集', tag: '七旬儿子狂转养生文，百岁老妈群里亲自回复', char: 'sy' },
     viral: { title: '家人们冲', line: '四十七年老店，\n一夜爆单。', ep: '第 7 集', tag: '富三代直播卖酱鸭，七旬爷爷掌勺火出圈', char: 'zx' },
     kitchen: { title: '董事长去后厨', line: '姜家的董事长，\n可以下厨。', ep: '第 6 集', tag: '七旬董事长深夜后厨，竟藏三十年秘密', char: 'sy' },
+    classmate: { title: '同桌是太奶奶', line: '这节课点名，\n点到了你太奶奶。', ep: '第 10 集', tag: '百岁太奶奶重返校园，曾孙女当场社死', char: 'tt' },
+    notagainst: { title: '这婚我不反对', line: '这婚我不反对，\n但他得先过我这关。', ep: '第 12 集', tag: '全家逼分手，百岁太奶奶却站在了说唱歌手这边', char: 'xbd' },
+    nobank: { title: '姜家不是提款机', line: '姜家的门，\n不是提款机。', ep: '第 13 集', tag: '赘婿欠下千万赌债，太奶奶当众关门', char: 'wzh' },
+    awaken: { title: '我不是只会签字', line: '我学过设计，\n不是只会签字。', ep: '第 14 集', tag: '全职太太一夜觉醒，接手豪门酒店', char: 'qm' },
+    dock: { title: '码头', line: '这个码头，\n我等过一个人。', ep: '第 15 集', tag: '十八岁太奶奶码头偶遇初恋的孙子', char: 'ly' },
+    rented: { title: '租来的跑车', line: '租来的跑车，\n开不进姜家的门。', ep: '第 16 集', tag: '假海归订婚宴现原形，幕后竟是对手集团', char: 'kv' },
   };
 
   // 把柄卡
@@ -535,8 +610,15 @@ window.DATA = (function () {
     wzhdebt: { name: '催债短信', icon: '💸', target: 'wzh', desc: '「吴总，最后三天。」' },
     qyplan: { name: '改革方案', icon: '📑', target: 'qy', desc: '仓库抽屉里，一份写满批注的方案。' },
     syduck: { name: '酱鸭配方', icon: '🦆', target: 'sy', desc: '守业的笔记本上，记着三十年的酱鸭火候。' },
+    kv_car: { name: '租来的跑车', icon: '🚗', target: 'kv', desc: 'Kevin 朋友圈那辆超跑，车牌 Z 字头——租赁公司的车，日租 4800。' },
+    kv_studio: { name: '影楼背景', icon: '📸', target: 'kv', desc: '「迪拜海景」其实是海城婚纱影楼的 3 号棚，每周四下午拍一次。' },
+    kv_office: { name: '空壳办公室', icon: '🏚️', target: 'kv', desc: '「林氏资本」只有一张桌子、一盆假花，墙上挂着「顾氏集团 · 战略合作伙伴」。' },
+    kv_driver: { name: '司机履历', icon: '🪪', target: 'kv', desc: 'Kevin 原名林建军，海城本地人，没去过剑桥，三年前是顾氏集团的司机。' },
+    kv_gu: { name: '顾氏的转账', icon: '💳', target: 'kv', desc: 'Kevin 每个月 5 号，固定收到顾氏集团一笔「顾问费」。' },
+    loan: { name: '鼎盛小贷的股东', icon: '🏦', target: 'wzh', desc: '借给志豪五百万的「鼎盛小贷」，最大股东是顾氏集团。' },
+    biao_iou: { name: '彪哥的借据', icon: '🧾', target: 'wzh', desc: '借款人吴志豪，担保人一栏写着：姜启美（未签字）。' },
   };
-  const SPY_RESULT = { qh: 'shredder', zx: 'dashcam', mq: 'mqbro', tt: 'tttalk', qm: 'qmsign', wzh: 'wzhdebt', qy: 'qyplan', sy: 'syduck' };
+  const SPY_RESULT = { qh: 'shredder', zx: 'dashcam', mq: 'mqbro', tt: 'tttalk', qm: 'qmsign', wzh: 'wzhdebt', qy: 'qyplan', sy: 'syduck', kv: 'kv_gu' };
 
   // 验牌账本：bad 为异常行下标
   const LEDGERS = {
@@ -563,6 +645,30 @@ window.DATA = (function () {
         ['10-25', '「品牌顾问费」', '柳氏装饰工程', '¥500,000'],
       ],
       bad: [2, 5], why: ['一家老店装修要 300 万？', '装修公司收「品牌顾问费」？'],
+    },
+    kevin1: {
+      title: 'Kevin 林的朋友圈 · 截图 6 张', reward: { card: 'kv_car' },
+      rows: [
+        ['08-30', '剑桥毕业五周年，想念康河', '📍 英国 · 剑桥', '♥ 286'],
+        ['09-06', '新提的车，低调', '📍 海城国金中心 · 车牌 海A·Z8888', '♥ 512'],
+        ['09-13', '周末喝茶，谈谈人生', '📍 海城 · 某茶室', '♥ 97'],
+        ['09-20', '迪拜的海，没有你好看', '📍 迪拜 · 帆船酒店', '♥ 433'],
+        ['09-27', '健身打卡，自律给我自由', '📍 海城 · 某健身房', '♥ 120'],
+        ['10-02', '给妈妈挑的生日礼物', '📍 海城 · 万象城', '♥ 205'],
+      ],
+      bad: [1, 3], why: ['Z 字头车牌，是租赁公司的车', '「迪拜」的窗外，是海城电视塔'],
+    },
+    wzh1: {
+      title: '豪志创投 · 近三月往来', reward: { card: 'loan' },
+      rows: [
+        ['07-02', '办公室租金', '海城创业园', '¥18,000'],
+        ['07-19', '「项目考察」差旅', '澳门 · 某酒店', '¥680,000'],
+        ['08-03', '员工工资（2 人）', '工资代发', '¥16,000'],
+        ['08-21', '借款到账', '鼎盛小额贷款有限公司', '+¥5,000,000'],
+        ['09-09', '「项目分红」', '海城恒通典当行', '¥1,200,000'],
+        ['09-30', '广告投放', '某短视频平台', '¥30,000'],
+      ],
+      bad: [1, 4], why: ['考察项目，考察到了赌场酒店？', '「分红」打给了典当行？'],
     },
   };
 
@@ -661,6 +767,112 @@ window.DATA = (function () {
         ['mq', '启航，听奶奶的。（私聊：账我处理好了，你别乱说话）'],
         ['sys', '⚠️ 柳美琴的私聊消息发错到了群里，已撤回'],
         ['tn', '我看见了。'],
+      ],
+      event: 'boss',
+    },
+    9: {
+      chat: [
+        ['zb', '各位，从本周起，太奶奶去海城大学念书。历史系，大一。'],
+        ['zx', '？？？？？'],
+        ['qh', '奶奶，您……要不要考虑读个 EMBA？'],
+        ['tn', '我要读的，是我十八岁没念完的书。'],
+        ['tt', '等等，海城大学？哪个系？？'],
+        ['zb', '历史系。'],
+        ['tt', '……我也是历史系。'],
+        ['sys', '「姜糖糖」把群聊设置为「消息免打扰」'],
+      ],
+      event: 'enroll',
+    },
+    10: {
+      chat: [
+        ['tt', '[图片：一个戴金链子的男生，比了个耶]'],
+        ['tt', '我男朋友。MC小板凳。'],
+        ['sy', '啥是 MC？'],
+        ['zx', '爷爷，就是说唱歌手。我听过他的歌，挺好听的。'],
+        ['wzh', '说唱能挣几个钱？糖糖，眼光要放长远。'],
+        ['qm', '志豪说得对 ❤️'],
+        ['mq', '糖糖，妈给你介绍个好的。'],
+        ['tt', '你们谁再说他一句，我就退群。'],
+        ['wzh', '我就说一句……'],
+        ['sys', '「姜糖糖」退出了群聊'],
+        ['zx', '完了。'],
+      ],
+      event: 'rapper',
+    },
+    11: {
+      chat: [
+        ['mq', '跟大家说个好消息：我朋友的儿子 Kevin 回国了，剑桥毕业，做投资的。'],
+        ['mq', '[图片：一个男人倚在超跑上，背后是海]'],
+        ['wzh', 'Kevin 哥我认识！大气！上次请我吃饭，一顿八万！'],
+        ['qm', '好帅呀～配糖糖正好'],
+        ['zx', '糖糖都退群了，你们在这儿配啥'],
+        ['sy', '这周五晚上，老街「地下室」有个演出，大家有空可以去……'],
+        ['sys', '「姜守业」撤回了一条消息'],
+        ['tn', '守业，你撤回了什么？'],
+        ['sy', '没啥，没啥。'],
+      ],
+      event: 'livehouse',
+    },
+    12: {
+      chat: [
+        ['sys', '「柳美琴」邀请「Kevin 林」加入了群聊'],
+        ['kv', '大家好～我是 Kevin，叫我小林就好。🥂'],
+        ['wzh', 'Kevin 哥！！'],
+        ['zx', '谁拉的？？这是家族群'],
+        ['kv', '以后就是一家人啦～'],
+        ['tn', '美琴，这是家族群。'],
+        ['sys', '「Kevin 林」被群主「姜照雪」移出了群聊'],
+        ['zx', '太奶奶是群主？？？'],
+        ['zb', '一直都是。'],
+      ],
+      event: 'guarantee',
+    },
+    13: {
+      chat: [
+        ['wzh', '最近手头有点紧，有没有亲戚能周转一下，利息好说。'],
+        ['sy', '志豪啊，要多少？'],
+        ['mq', '爸！'],
+        ['qm', '老公你怎么了？'],
+        ['wzh', '没事没事，开玩笑的 😂'],
+        ['zb', '太奶奶，门口来了几个人，说找吴先生。'],
+      ],
+      event: 'debt',
+    },
+    14: {
+      chat: [
+        ['qm', '[图片：一张泛黄的设计稿，画着一间酒店大堂]'],
+        ['qm', '这是我二十岁画的。'],
+        ['zx', '启美姑姑你还会画画？？'],
+        ['qy', '画得很好。'],
+        ['sys', '「吴志豪」退出了群聊', 'wzhWin'],
+        ['zx', '志豪叔去老店洗碗了，我拍了视频，要看吗', 'wzhWin'],
+        ['wzh', '奶奶，彪哥那个事，咱们能不能私下聊聊……', '!wzhWin'],
+        ['sys', '「姜糖糖」通过「姜子轩」的邀请重新加入了群聊', 'ttBack'],
+        ['tt', '……我就看看。', 'ttBack'],
+      ],
+      event: 'qm_awake',
+    },
+    15: {
+      chat: [
+        ['mq', '好消息！下周日家宴改成订婚宴，糖糖和 Kevin 的。妈都安排好了 🌹'],
+        ['tt', '我没答应！！', 'ttBack'],
+        ['zx', '糖糖不在群里……我去问问她。', '!ttBack'],
+        ['zx', '？？？谁同意的'],
+        ['qh', '妈，这事是不是该先问问奶奶？'],
+        ['tn', '谁同意的？'],
+        ['mq', '妈，年轻人的事，我们做长辈的帮着把把关嘛。'],
+        ['sy', '……'],
+      ],
+      event: 'engage_news',
+    },
+    16: {
+      chat: [
+        ['sys', '「柳美琴」邀请「Kevin 林」加入了群聊'],
+        ['kv', '今晚见～ 🥂💍'],
+        ['wzh', 'Kevin 哥今晚帅炸！', '!wzhWin'],
+        ['zx', '我已经备好爆米花了 🍿'],
+        ['sys', '「顾氏集团」送来花篮一对，祝：百年好合'],
+        ['tn', '顾家的花篮，也敢往我姜家门口摆。'],
       ],
       event: 'boss',
     },
@@ -879,15 +1091,390 @@ window.DATA = (function () {
       { inner: '还没完。账本不会说谎，我会再查。' },
       { title: '第一章 · 完（未完全胜利）' },
     ],
+    // ================= 第二章 · 家族群炸了 =================
+    ch2_intro: [
+      { title: '第二章 · 家族群炸了', loc: '老宅 · 书房', bg: 'bg_study' },
+      { narr: '那场家宴之后，启航交出了 CEO 的位置。账上的窟窿还在，美琴每天照常给你炖燕窝。' },
+      { s: 'zb', t: '太奶奶，您要的东西，办好了。' },
+      { narr: '钟伯递来一个信封。里面是一张录取通知书：海城大学，历史系，姜照雪。' },
+      { s: 'tn', t: '老钟，你是怎么办下来的？' },
+      { s: 'zb', t: '您十八岁那年就考上了，没去成。档案还在。我跑了三个月，补了个手续。' },
+      { inner: '1944 年，我拿到这张纸的那天，码头上有个人跟我说：等他回来，就陪我去报到。' },
+      { inner: '他没有回来。' },
+      { s: 'tn', t: '……那就去吧。这一次，我自己去。' },
+      { narr: '【新行动「上学」】去海城大学上课、交朋友——每次心情 +8，也算「为自己做事」。有时，还会遇见一些人。' },
+    ],
+    enroll: [
+      { title: '海城大学 · 历史系', loc: '海城大学 · 阶梯教室', bg: 'bg_classroom' },
+      { por: 'tn_school' },
+      { narr: '第一节课，《中国近现代史》。你坐在第三排，旁边空着一个位子。' },
+      { narr: '上课铃响前一秒，一个戴耳机的女孩冲进来，一屁股坐下。' },
+      { s: 'tt', t: '同学让一下……' },
+      { s: 'tt', t: '……' },
+      { s: 'tt', t: '你、你怎么在这儿？！' },
+      { s: 'tn', t: '上课。小点声。' },
+      { narr: '老师开始点名。「姜糖糖。」「……到。」「姜照雪。」' },
+      { s: 'tn', t: '到。' },
+      { narr: '老师推了推眼镜：「哟，两个姓姜的，亲戚啊？」' },
+      { choice: [
+        { t: '「我是她太奶奶。」', fx: 'enr_truth' },
+        { t: '「我是她……表妹。」', fx: 'enr_cousin' },
+        { t: '看糖糖怎么说', fx: 'enr_tt' },
+      ] },
+      { scene: 'classmate' },
+      { narr: '下课后，糖糖头也不回地走了。但她把耳机的音量，调小了一格。' },
+    ],
+    enr_truth: [
+      { narr: '全班安静了三秒，然后笑疯了。老师也笑了：「好好好，太奶奶请坐。」' },
+      { s: 'tt', t: '（把脸埋进课本）……我想死。' },
+    ],
+    enr_cousin: [
+      { s: 'tt', t: '（小声）……谢了。' },
+      { s: 'tn', t: '下课请我喝奶茶。' },
+    ],
+    enr_tt: [
+      { s: 'tt', t: '她是我……远房亲戚。（压低声音）下课别跟我说话。' },
+      { inner: '远房。隔了三代，确实挺远的。' },
+    ],
+    rapper: [
+      { title: '家族群 · 炸了', loc: '老宅 · 客厅', bg: 'bg_house' },
+      { narr: '糖糖退群之后的十分钟里，家族群新增消息 213 条。' },
+      { s: 'mq', t: '妈，糖糖还小。这种男孩子，一看就是图咱们家的钱。' },
+      { s: 'wzh', t: '就是！搞说唱的，能有什么正经收入？' },
+      { s: 'zx', t: '志豪叔，你好像也没有正经收入。' },
+      { s: 'wzh', t: '姜子轩！' },
+      { s: 'sy', t: '（小声）……其实小板凳挺好的。' },
+      { s: 'mq', t: '爸，你又知道了？' },
+      { s: 'sy', t: '没、没有，我瞎说的。' },
+      { inner: '全家都在骂一个没见过的人。上一次全家一起骂一个人，骂的是 1944 年的我。' },
+      { narr: '解锁家宴训话「说唱歌手」（糖糖）。' },
+      { narr: '这一局，赢了未必是赢。' },
+    ],
+    livehouse: [
+      { title: '周五夜 · livehouse', loc: '老街 · 「地下室」livehouse', bg: 'bg_livehouse' },
+      { por: 'tn_school' },
+      { narr: '你拉着子轩，挤进一间地下室。灯很暗，音响很响。' },
+      { s: 'zx', t: '太奶，你确定你听得了说唱？' },
+      { s: 'tn', t: '我年轻时在码头听人对山歌，比这凶多了。' },
+      { narr: '台上，一个戴金链子的瘦高男生握着麦。' },
+      { s: 'xbd', t: 'Yo——老街的灯，酱鸭的香，凌晨四点我在后厨帮忙——' },
+      { s: 'xbd', t: '师父说火候要稳，人也一样——别人笑我没爹没妈，我有一口锅，我有一个家——' },
+      { narr: '台下第一排，一个七十二岁的老头举着灯牌，上面写着：「小板凳 冲」。' },
+      { s: 'tn', t: '……守业？' },
+      { s: 'sy', t: '（灯牌掉在地上）妈？！' },
+      { title: '散场后', loc: '老街 · 「地下室」门口' },
+      { s: 'sy', t: '妈，小板凳是我徒弟。三年前在老店门口捡的，福利院出来的孩子，手艺好，人实诚。' },
+      { s: 'xbd', t: '（摘下金链子，有点紧张）奶、奶奶好……不对，您看着比我还小……' },
+      { s: 'tn', t: '金链子是铜的？' },
+      { s: 'xbd', t: '……八十块，拼夕夕。' },
+      { choice: [
+        { t: '「上台，跟我 battle 一段。」', fx: 'lh_battle' },
+        { t: '「明天来老宅吃饭。」', fx: 'lh_dinner' },
+        { t: '「糖糖知道你是守业的徒弟吗？」', fx: 'lh_ask' },
+      ] },
+      { s: 'zx', t: '对了太奶，那个 Kevin 的朋友圈，我全截下来了。你看看，我总觉得哪儿不对。' },
+      { narr: '解锁验牌账本「Kevin 林的朋友圈」。现在也可以派侦探跟踪 Kevin 了。' },
+    ],
+    lh_battle: [
+      { s: 'tn', t: '（接过麦）我十八岁，是你太奶奶——一百年前在码头卖过鸭——' },
+      { s: 'xbd', t: '……卧槽，押韵了。' },
+      { narr: '全场起立。子轩的直播间，一下子涌进来一万人。' },
+      { narr: '爱你老己。红珠 +1。' },
+    ],
+    lh_dinner: [
+      { s: 'xbd', t: '……真的可以吗？我、我带点什么？' },
+      { s: 'tn', t: '带张嘴。' },
+    ],
+    lh_ask: [
+      { s: 'xbd', t: '不知道。她只知道我叫小板凳，在一家店打工。' },
+      { s: 'xbd', t: '我不想让她觉得，我是冲着她家来的。' },
+      { inner: '这孩子，比我那一屋子人都懂事。' },
+    ],
+    tt_trap: [
+      { title: '家宴 · 说唱歌手', loc: '老宅 · 宴会厅', bg: 'bg_dinner' },
+      { narr: '糖糖被子轩硬拉回来吃饭。她坐在长桌最远的那头，一口没动。' },
+      { s: 'mq', t: '妈，您说句话。这种事，长辈不管谁管？' },
+      { s: 'tt', t: '要骂就快点骂。' },
+      { choice: [
+        { t: '⚡ 硬训：今天必须分手！（进入训话对决）', fx: 'trap_force' },
+        { t: '🌸 「太奶奶也年轻过。」', fx: 'trap_soft', need: 'tt_ready', why: '需要：见过小板凳，并且手里有一张 Kevin 的把柄' },
+        { t: '🍚 先吃饭，这事改天再说', fx: 'trap_wait' },
+      ] },
+    ],
+    trap_soft: [
+      { s: 'tn', t: '糖糖，太奶奶十八岁那年，也喜欢过一个全家都看不上的人。' },
+      { s: 'tt', t: '……' },
+      { s: 'tn', t: '我见过小板凳了。金链子八十块，歌是真写的，在你爷爷的店里切了三年鸭。' },
+      { s: 'sy', t: '（小声）是我徒弟。' },
+      { s: 'mq', t: '爸？！' },
+      { s: 'tn', t: '倒是那个 Kevin——（把一张截图推到桌子中间）——你们谁去查过？' },
+      { narr: '满桌安静。美琴的筷子，停在了半空。' },
+      { s: 'tt', t: '太奶奶……你不反对？' },
+      { s: 'tn', t: '这婚我不反对。但他得先过我这关。' },
+      { scene: 'notagainst' },
+      { s: 'tt', t: '（摘下耳机）……雪雪，谢谢你。' },
+      { s: 'tn', t: '叫太奶奶。' },
+    ],
+    trap_wait: [
+      { narr: '你给糖糖夹了一块酱鸭。她没吃，但也没走。' },
+    ],
+    tt_after_force: [
+      { narr: '糖糖低着头，一句话都没说。' },
+      { s: 'tt', t: '……知道了。我会分的。' },
+      { s: 'mq', t: '这就对了嘛。' },
+      { title: '当晚 23:47', loc: '糖糖的朋友圈' },
+      { narr: '糖糖的朋友圈更新了：一张海边的照片，一辆超跑，配文「有人愿意带我走」。' },
+      { narr: '点赞的人里，有一个叫 Kevin 的。' },
+      { inner: '……我把她推到另一个人那边去了。' },
+      { narr: '糖糖怨气 +25。订婚宴上，她会站在 Kevin 那边——除非你还能把她拉回来。' },
+    ],
+    guarantee: [
+      { title: '深夜 · 书房', loc: '老宅 · 书房 · 夜', bg: 'bg_study' },
+      { s: 'zb', t: '太奶奶，保险柜……被人动过。集团的公章不见了。' },
+      { narr: '书房的灯亮着。启美站在桌边，手里攥着公章，面前摊着一份合同。' },
+      { s: 'qm', t: '奶、奶奶？我……志豪说，就是签个字，走个流程……' },
+      { narr: '合同标题：《借款担保合同》。担保金额：壹仟万元整。' },
+      { choice: [
+        { t: '🃏 「签之前，先给我念一遍。」', fx: 'gua_stop', need: 'has_qmsign', why: '需要把柄卡「一份担保合同」（第一章派侦探跟踪启美可得）' },
+        { t: '「老钟，把公章锁进祠堂。」', fx: 'gua_lock' },
+        { t: '装作没看见', fx: 'gua_skip' },
+      ] },
+    ],
+    gua_stop: [
+      { s: 'tn', t: '启美，这份合同，我上个月就见过了。在你包里。' },
+      { s: 'tn', t: '念。担保人是谁？' },
+      { s: 'qm', t: '担、担保人……姜启美。' },
+      { s: 'tn', t: '借款人呢？' },
+      { s: 'qm', t: '……吴志豪。借五百万，到期还一千万……已经逾期了？' },
+      { narr: '启美的手开始抖。' },
+      { s: 'qm', t: '他跟我说，是公司周转……' },
+      { s: 'tn', t: '孩子，他不是在周转。他是在拿你填坑。' },
+    ],
+    gua_lock: [
+      { narr: '钟伯把公章收进了祠堂的供桌底下。启美愣在原地。' },
+      { s: 'qm', t: '奶奶，你是不是不信任志豪……' },
+      { s: 'tn', t: '我是不信任这份合同。' },
+    ],
+    gua_skip: [
+      { narr: '你关上了书房的门。' },
+      { narr: '第二天，担保合同生效。银行冻结了集团账上 0.5 亿的保证金。' },
+      { inner: '有些门，关上了，就得花钱再打开。' },
+    ],
+    debt: [
+      { title: '老宅 · 大门口', loc: '老宅 · 大门口', bg: 'bg_house' },
+      { narr: '门口停着三辆面包车。领头的男人剃着板寸，脖子上一条真金链子。' },
+      { s: 'biao', t: '找吴志豪。鼎盛小贷，彪哥。' },
+      { s: 'wzh', t: '（从柱子后面探出头）彪、彪哥，不是说好下个月吗……' },
+      { s: 'biao', t: '本金五百万，利滚利，一千万。今天还不上，我就在这儿住下。' },
+      { s: 'qm', t: '志豪？！你不是说是公司周转吗？' },
+      { s: 'biao', t: '（打量你）这小姑娘是？' },
+      { s: 'tn', t: '他老婆的太奶奶。' },
+      { s: 'biao', t: '……啊？' },
+      { choice: [
+        { t: '「这钱我先替他还一部分。」（资金 −0.1 亿）', fx: 'debt_pay' },
+        { t: '「周日家宴之后，我给你一个说法。」', fx: 'debt_wait' },
+        { t: '「老钟，报警。顺便把借据拍下来。」', fx: 'debt_police' },
+      ] },
+      { narr: '解锁家宴训话「一千万赌债」（志豪）和验牌账本「豪志创投 · 近三月往来」。' },
+    ],
+    debt_pay: [
+      { narr: '彪哥数了数钱，吹了声口哨，走了。' },
+      { s: 'wzh', t: '奶奶您真是活菩萨！' },
+      { inner: '喂饱了一次，他还会再饿。' },
+    ],
+    debt_wait: [
+      { s: 'biao', t: '行，给小姑娘一个面子。就周日。' },
+    ],
+    debt_police: [
+      { narr: '警笛还没响，彪哥就上了车。钟伯举着手机，把借据拍得清清楚楚。' },
+      { s: 'wzh', t: '奶奶！你这是要我的命啊！' },
+    ],
+    wzh_after_win: [
+      { s: 'wzh', t: '（跪在地上）奶奶，我错了……我戒，我真的戒，我发誓！' },
+      { s: 'tn', t: '从明天起，去老店洗碗。洗满一万个，再来跟我说话。' },
+      { s: 'sy', t: '（小声）老店正好缺人手。' },
+      { narr: '彪哥再也没来过。钟伯查到：借给志豪钱的鼎盛小贷，最大股东是——顾氏集团。' },
+    ],
+    wzh_after_lose: [
+      { s: 'wzh', t: '（整了整领带）奶奶，这是我们小两口的事。' },
+      { narr: '他转身走了。启美追了出去。' },
+    ],
+    qm_awake: [
+      { title: '清晨 · 花园', loc: '老宅 · 花园', bg: 'bg_house' },
+      { narr: '启美一个人坐在花园里，手里拿着那张泛黄的设计稿。' },
+      { s: 'qm', t: '奶奶，我二十岁的时候，被美院录取了。' },
+      { s: 'qm', t: '后来认识了志豪。他说，女孩子学设计没用，不如早点结婚。' },
+      { s: 'qm', t: '我签了二十年的字。签房子，签车子，签他的公司……最后差点签了一千万的债。' },
+      { s: 'tn', t: '那你现在，想签什么？' },
+      { choice: [
+        { t: '「签离婚协议。太奶奶给你请最好的律师。」', fx: 'qma_divorce' },
+        { t: '「签一份新合同——姜氏酒店的设计总监。」', fx: 'qma_hotel' },
+        { t: '「这一次，你自己决定。」', fx: 'qma_self' },
+      ] },
+      { scene: 'awaken' },
+      { narr: '解锁事业部「姜氏酒店」。启美的审美，正好配得上一间老酒店。' },
+    ],
+    qma_divorce: [{ s: 'qm', t: '……好。' }, { inner: '这是她第一次，没有说「志豪说」。' }],
+    qma_hotel: [{ s: 'qm', t: '设计总监？我……我可以吗？' }, { s: 'tn', t: '你二十岁就可以。' }],
+    qma_self: [{ s: 'qm', t: '（沉默了很久）……我想先把这间酒店画完。然后，再想他的事。' }, { inner: '她终于开始替自己做决定了。' }],
+    qm_awake_soft: [
+      { title: '清晨 · 花园', loc: '老宅 · 花园', bg: 'bg_house' },
+      { narr: '启美在花园里打电话，声音压得很低。' },
+      { s: 'qm', t: '志豪，奶奶她不是那个意思……嗯，我再去求求她。' },
+      { s: 'qm', t: '（看见你，赶紧挂了电话）奶奶早……' },
+      { s: 'tn', t: '那张设计稿，是你画的？' },
+      { s: 'qm', t: '……很久以前的事了。' },
+      { narr: '解锁事业部「姜氏酒店」。启美没说要不要来——但她把那张设计稿，留在了你的桌上。' },
+    ],
+    qy_report: [
+      { title: '周一 · 姜氏科技', loc: '姜氏科技 · 会议室', bg: 'bg_study' },
+      { narr: '启月的第一份周报，只有一页。' },
+      { s: 'qy', t: '元宇宙项目已停。38 个人，转去做老店的线上订单系统。上线第一周，订单涨了 40%。' },
+      { s: 'qh', t: '（坐在最后一排，小声）……这个方案，比我的 PPT 好。' },
+      { s: 'qy', t: '哥，你的 PPT 模板挺好看的。借我用用。' },
+      { s: 'tn', t: '启月，以后周报，直接发我。' },
+      { narr: '启月已理顺，金珠 +1。' },
+    ],
+    engage_news: [
+      { title: '订婚请柬', loc: '老宅 · 花厅', bg: 'bg_house' },
+      { narr: '美琴订好了下周日的订婚宴。地点：老宅宴会厅。花篮：顾氏集团。' },
+      { s: 'kv', t: '（递来一张烫金请柬）奶奶，以后我就是自家人了。' },
+      { s: 'tn', t: '谁是你奶奶。' },
+      { s: 'kv', t: '哈哈，奶奶真幽默～' },
+      { inner: '他笑的时候，眼睛一直盯着桌上那份文件——姜氏集团的股权结构图。糖糖名下，3%。' },
+      { choice: [
+        { t: '让子轩去查 Kevin 的照片（需要子轩不再嘴硬）', fx: 'eng_zx', need: 'zx_soft', why: '子轩还在嘴硬，不肯帮忙' },
+        { t: '亲自去「林氏资本」的办公室看看', fx: 'eng_self' },
+        { t: '让钟伯去打听 Kevin 的底细', fx: 'eng_zb' },
+      ] },
+      { narr: '下周日就是订婚宴（第二章 Boss 战）。Kevin 的把柄，越多越好。' },
+    ],
+    eng_zx: [
+      { s: 'zx', t: '太奶，破案了！他朋友圈那张「迪拜海景」，是海城婚纱影楼的 3 号棚！我同学就在那儿打工！' },
+      { s: 'zx', t: '他每周四下午去拍一次，一次换八套衣服，够发一个月朋友圈。' },
+    ],
+    eng_self: [
+      { narr: '「林氏资本」在一栋旧写字楼的十七层。前台没有人。办公室里只有一张桌子、一盆假花。' },
+      { narr: '墙上挂着一块铜牌：「顾氏集团 · 战略合作伙伴」。' },
+      { inner: '顾家。又是顾家。' },
+    ],
+    eng_zb: [
+      { s: 'zb', t: '太奶奶，我托老朋友打听了。Kevin 林，原名林建军，海城本地人，没去过剑桥。' },
+      { s: 'zb', t: '三年前，在顾氏集团给顾明川开车。' },
+    ],
+    ch2_boss_pre: [
+      { title: '第 16 周 · 订婚宴', loc: '老宅 · 宴会厅 · 订婚宴', bg: 'bg_banquet' },
+      { narr: '宴会厅挂满了粉色气球。门口那对花篮上写着：「顾氏集团 贺」。' },
+      { s: 'mq', t: '妈，您坐主位。今天是好日子，咱们不提别的。' },
+      { s: 'kv', t: '（单膝跪地，打开戒指盒）糖糖，嫁给我。' },
+      { s: 'tt', t: '……' },
+      { s: 'tn', t: '慢着。' },
+      { narr: '【Boss 战】训话「订婚宴」。对手：Kevin 林。Kevin 的把柄卡在这里都是「对题」。' },
+    ],
+    ch2_boss_win: [
+      { s: 'kv', t: '（戒指盒掉在地上）我……我说……' },
+      { s: 'kv', t: '是顾总让我来的。他说，姜家的曾孙女名下有姜氏 3% 的股份。娶了她，这 3% 就是顾家的。' },
+      { narr: '满座哗然。美琴手里的酒杯，「啪」地碎在地上。' },
+      { s: 'mq', t: '我……我不知道他是这种人……' },
+      { s: 'tn', t: '美琴。人是你介绍的，花篮是顾家送的。你不知道？' },
+      { s: 'mq', t: '……妈，菜要凉了。' },
+      { s: 'tt', t: '（走过来，抱住你）太奶奶。' },
+      { s: 'tn', t: '哭什么。去，把你那个小板凳叫出来，一起吃饭。' },
+      { title: '当晚 · 家族群', loc: '姜家相亲相爱一家人' },
+      { narr: '「海城财经」推送：顾氏集团今日举牌姜氏集团，持股比例达 15%。' },
+      { narr: '「柳美琴」转发了这条新闻。三秒后，撤回了。' },
+      { s: 'tn', t: '老钟。准备股东大会。' },
+      { title: '第二章 · 完' },
+    ],
+    ch2_boss_lose: [
+      { s: 'kv', t: '（整了整领带，站起来）奶奶，您累了。订婚的事，改天再说。' },
+      { narr: '他走得很体面。糖糖没有戴那枚戒指，可也没有看你一眼。' },
+      { title: '当晚 · 家族群', loc: '姜家相亲相爱一家人' },
+      { narr: '「海城财经」推送：顾氏集团今日举牌姜氏集团，持股比例达 15%。' },
+      { narr: '「柳美琴」转发了这条新闻。三秒后，撤回了。' },
+      { inner: '还没完。下一局，在股东大会上。' },
+      { title: '第二章 · 完（未完全胜利）' },
+    ],
+    // —— 上学（按顺序触发，见 game.js SCHOOL_SEQ）——
+    sch_date1: [
+      { title: '海城美术馆', loc: '海城美术馆 · 「老海城」影像展', bg: 'bg_gallery' },
+      { por: 'tn_school' },
+      { narr: '历史系的作业：写一篇老海城的观展笔记。展厅最里面，挂着一张 1944 年的码头照片。' },
+      { narr: '照片里，一个穿蓝布衫的姑娘，站在一辆三轮车旁边。' },
+      { inner: '……那是我。' },
+      { s: 'ly', t: '你也喜欢这张？' },
+      { narr: '你回过头。那张脸——眉毛，眼睛，说话之前先笑一下的样子。' },
+      { inner: '陆长风。' },
+      { s: 'ly', t: '我叫陆砚，建筑系的。我爷爷总说，这张照片里的姑娘，是他这辈子最对不起的人。' },
+      { s: 'tn', t: '……你爷爷，还说过什么？' },
+      { s: 'ly', t: '他说，如果有一天遇见她，替他说声对不起。可照片是 1944 年的，她要是还在，该一百岁了吧。' },
+      { s: 'tn', t: '（笑了一下）是啊。一百岁了。' },
+      { narr: '爱你老己。红珠 +1。' },
+    ],
+    sch_bag: [
+      { title: '宿舍楼下', loc: '海城大学 · 宿舍楼下', bg: 'bg_campus' },
+      { por: 'tn_school' },
+      { s: 'tt', t: '……喂。你那个书包，太土了。' },
+      { s: 'tn', t: '这是我 1944 年的书包。' },
+      { s: 'tt', t: '那就更土了。（扔过来一个痛包）送你。里面的吧唧都是我推，别弄丢了。' },
+      { narr: '痛包上挂满了徽章。正中间那枚，是一个抱着算盘的小人。' },
+      { s: 'tt', t: '……那个是我自己画的。不许笑。' },
+    ],
+    sch_date2: [
+      { title: '环湖路 · 傍晚', loc: '海城大学 · 环湖路', bg: 'bg_campus' },
+      { por: 'tn_school' },
+      { narr: '陆砚借来两辆共享单车。你说你不会骑。' },
+      { s: 'ly', t: '我扶着，你骑。' },
+      { inner: '1944 年，也有个人这么说过。那时候，是一辆三轮车。' },
+      { s: 'ly', t: '你骑车的样子，很像我爷爷描述过的一个人。' },
+      { s: 'tn', t: '哪种样子？' },
+      { s: 'ly', t: '明明怕摔，偏不让人扶。' },
+      { narr: '爱你老己。红珠 +1。' },
+    ],
+    sch_canteen: [
+      { title: '二食堂', loc: '海城大学 · 二食堂', bg: 'bg_campus' },
+      { por: 'tn_school' },
+      { s: 'tt', t: '（端着餐盘坐到你对面）你……真去看小板凳演出了？' },
+      { s: 'tn', t: '看了。押韵押得不错。' },
+      { s: 'tt', t: '他说，你还记得他的歌词。' },
+      { s: 'tt', t: '这个家里，从来没有人问过我喜欢什么。你是第一个。' },
+      { s: 'tt', t: '……我把小号签名改了。以前写的是「想被人看见」。' },
+      { s: 'tn', t: '现在呢？' },
+      { s: 'tt', t: '「被看见了」。' },
+    ],
+    sch_date3: [
+      { title: '老码头 · 日落', loc: '海城 · 老码头', bg: 'bg_dock' },
+      { por: 'tn_school' },
+      { narr: '陆砚说，他想带你去一个地方。他爷爷生前，每年 6 月 3 日都会去。' },
+      { narr: '是那个码头。' },
+      { s: 'ly', t: '我爷爷说，1944 年 6 月 3 日，他和一个姑娘约好在这儿见面。他没来。' },
+      { s: 'tn', t: '为什么没来？' },
+      { s: 'ly', t: '他没说。他留了一本日记，最后几页，我一直没敢翻开。' },
+      { inner: '八十二年了。我在这个码头，等过一整夜。' },
+      { s: 'tn', t: '这个码头，我等过一个人。' },
+      { scene: 'dock' },
+      { s: 'ly', t: '……你说什么？' },
+      { s: 'tn', t: '没什么。风大，回去吧。' },
+      { narr: '爱你老己。红珠 +1。' },
+    ],
   };
 
   // 业务
   const BIZ = {
     tech: { name: '姜氏科技', icon: '💻', base: 0.12, fitKey: 'tech', defaultLead: 'qh' },
     shop: { name: '姜记老店', icon: '🦆', base: 0.10, fitKey: 'shop', defaultLead: null, locked: true },
+    hotel: { name: '姜氏酒店', icon: '🏨', base: 0.14, fitKey: 'hotel', defaultLead: null, locked: true },
   };
 
-  return { EXCUSES, STYLES, COUNTER, TAITAI_LINES, CHARS, TOPICS, GENERIC_TOPIC, SCENES, CARDS, SPY_RESULT, LEDGERS, WEEKS, STORY, BIZ, MAX_WEEK: 8 };
+  // 章节：start / end 为周数；boss 为最后一周家宴的 Boss 战
+  const CHAPTERS = {
+    1: { title: '第一章 · 我要验牌', start: 1, end: 8, boss: { pre: 'boss_pre', topic: 'qh_meta', win: 'boss_win', lose: 'boss_lose', flag: 'bossWin' } },
+    2: { title: '第二章 · 家族群炸了', start: 9, end: 16, intro: 'ch2_intro', boss: { pre: 'ch2_boss_pre', topic: 'kv_boss', win: 'ch2_boss_win', lose: 'ch2_boss_lose', flag: 'ch2Win' } },
+  };
+  // 缺图时可以借用的同一地点的背景
+  const BG_FALLBACK = { bg_banquet: 'bg_hall' };
+
+  return { EXCUSES, STYLES, COUNTER, TAITAI_LINES, CHARS, TOPICS, GENERIC_TOPIC, SCENES, CARDS, SPY_RESULT, LEDGERS, WEEKS, STORY, BIZ, CHAPTERS, BG_FALLBACK, LAST_CHAPTER: 2 };
 })();
 
 /* 《我十八岁，是你太奶奶》demo —— 引擎与界面 */
@@ -918,8 +1505,17 @@ window.DATA = (function () {
     5: '把柄卡越多，Boss 战越好打。家宴可以先训训子轩，让他软下来——第 6 周用得上。',
     6: '集团页看看：科技部交给谁更合适？',
     7: '下周就是 Boss 战。还缺把柄卡的话，派侦探还来得及。',
-    8: '今晚家宴是 Boss 战。把柄卡准备好了吗？'
+    8: '今晚家宴是 Boss 战。把柄卡准备好了吗？',
+    9: '「上学」开放了。去海城大学，为自己活一回。',
+    10: '糖糖退群了。今晚家宴可以训她……但这一局，赢了未必是赢。',
+    11: '去验验 Kevin 的朋友圈，或者派侦探跟踪他。集团页也看看：科技部交给启月了吗？',
+    12: '志豪最近很缺钱。启美……还好吗？',
+    13: '一千万赌债。今晚家宴，可以好好跟志豪聊聊。别忘了查查他公司的账。',
+    14: '酒店事业部开放了，看看谁适合去管。',
+    15: '下周日就是订婚宴。Kevin 的把柄，攒够了吗？',
+    16: '今晚是订婚宴，也是第二章的 Boss 战。',
   };
+  const KV_CARDS = ['kv_car', 'kv_studio', 'kv_office', 'kv_driver', 'kv_gu'];
 
   // ---------- 工具 ----------
   const $ = (s, r = document) => r.querySelector(s);
@@ -954,14 +1550,15 @@ window.DATA = (function () {
   Object.values(window.ART_READY || {}).forEach((f) => { try { const i = new Image(); i.src = 'art/' + f; if (i.decode) i.decode().catch(() => {}); } catch (e) {} });
   const artUrl = (id) => (ART[id] ? `art/${ART[id]}` : null);
   let tnPor = 'tn';
-  const porId = (id) => (id === 'tn' ? 'por_' + tnPor : 'por_' + id);
+  // 太奶奶换装（如校园装）缺图时，回退到默认立绘
+  const porId = (id) => { if (id !== 'tn') return 'por_' + id; const p = 'por_' + tnPor; return ART[p] ? p : 'por_tn'; };
   function avatar(id, size) {
     const c = D.CHARS[id];
     const url = artUrl(porId(id));
     return el('div', { class: 'av' + (size ? ' av-' + size : '') + (url ? ' has-img' : ''), style: `--c:${c.color}` }, url ? el('img', { src: url, alt: c.name }) : c.avatar);
   }
   function setBg(node, bgId, shade) {
-    const url = bgId && artUrl(bgId);
+    const url = bgId && (artUrl(bgId) || artUrl((D.BG_FALLBACK || {})[bgId]));
     node.style.backgroundImage = url ? (shade ? `linear-gradient(${shade}, ${shade}), url(${url})` : `url(${url})`) : '';
     node.classList.toggle('has-bg', !!url);
   }
@@ -977,10 +1574,19 @@ window.DATA = (function () {
       v: 1, week: 0, phase: 'prologue', ap: 3, nextAp: 3,
       fund: 12, cash: 50, prestige: 30, mood: 70, gold: 0, red: 0,
       chars, cards: [], used: [], spies: [], topics: {}, topicsDone: {}, ledgers: {}, ledgersDone: {},
-      biz: { tech: { lead: 'qh', unlocked: true }, shop: { lead: null, unlocked: false } },
-      flags: {}, scenes: [], chat: [], weekFlags: {}, savedAt: 0,
+      biz: { tech: { lead: 'qh', unlocked: true }, shop: { lead: null, unlocked: false }, hotel: { lead: null, unlocked: false } },
+      flags: {}, scenes: [], chat: [], weekFlags: {}, savedAt: 0, chapter: 1, met: {},
     };
   }
+  // 老存档（只有第一章时存的）补齐新字段
+  function migrate(s) {
+    s.chapter = s.chapter || 1;
+    s.met = s.met || {};
+    s.biz.hotel = s.biz.hotel || { lead: null, unlocked: false };
+    s.flags.school = s.flags.school || {};
+    return s;
+  }
+  const chEnd = () => D.CHAPTERS[S.chapter].end;
   function save(key = SAVE_AUTO) {
     if (!S) return;
     S.savedAt = Date.now();
@@ -990,10 +1596,11 @@ window.DATA = (function () {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   const ch = (id) => S.chars[id];
-  function addFav(id, v) { ch(id).fav = clamp(ch(id).fav + v, -100, 100); }
-  function addGrudge(id, v) { ch(id).grudge = clamp(ch(id).grudge + v, 0, 100); }
+  // 外人（Kevin 等）不在 S.chars 里：好感 / 怨气 / 理顺都不记
+  function addFav(id, v) { if (S.chars[id]) ch(id).fav = clamp(ch(id).fav + v, -100, 100); }
+  function addGrudge(id, v) { if (S.chars[id]) ch(id).grudge = clamp(ch(id).grudge + v, 0, 100); }
   function settleChar(id) {
-    if (ch(id).state === '已理顺') return false;
+    if (!S.chars[id] || ch(id).state === '已理顺') return false;
     ch(id).state = '已理顺';
     ch(id).secret = true;
     S.gold++;
@@ -1050,10 +1657,11 @@ window.DATA = (function () {
       el('div', { class: 'title-btns' },
         el('button', { class: 'btn primary big', 'data-bot': 'new', onclick: startNew }, '新的开始'),
         has ? el('button', { class: 'btn big', onclick: () => resume(load()) }, '继续游戏') : null),
-      el('p', { class: 'demo-note' }, 'Demo 版 · 序章 + 第一章精简版 · 全套美术已接入')));
+      el('p', { class: 'demo-note' }, 'Demo 版 · 序章 + 第一章 + 第二章「家族群炸了」')));
   }
   async function startNew() {
-    S = newState();
+    document.title = '我十八岁，是你太奶奶 · Demo';
+    S = migrate(newState());
     $('#view').innerHTML = '';
     await playStory('prologue1');
     await playStory('prologue2');
@@ -1061,7 +1669,7 @@ window.DATA = (function () {
   }
   function resume(state) {
     if (!state) return;
-    S = state;
+    S = migrate(state);
     tab = 'home';
     if (S.phase === 'end') { render(); showEnd(); return; }
     if (S.week === 0) { startNew(); return; }
@@ -1154,7 +1762,7 @@ window.DATA = (function () {
       box.append(el('div', { class: 'vn-name' }, '你的选择'));
       options.forEach((o, i) => {
         const ok = !o.need || (NEEDS[o.need] && NEEDS[o.need]());
-        box.append(el('button', { class: 'btn choice-btn' + (ok ? '' : ' off'), 'data-bot': ok ? 'choice' : null, disabled: ok ? null : true, onclick: (e) => { e.stopPropagation(); if (ok) res(i); } }, o.t, ok ? null : el('small', null, '🔒 ' + (o.why || '条件不足'))));
+        box.append(el('button', { class: 'btn choice-btn' + (ok ? '' : ' off'), 'data-bot': ok ? 'choice' : null, 'data-fx': o.fx, disabled: ok ? null : true, onclick: (e) => { e.stopPropagation(); if (ok) res(i); } }, o.t, ok ? null : el('small', null, '🔒 ' + (o.why || '条件不足'))));
       });
     });
   }
@@ -1191,9 +1799,42 @@ window.DATA = (function () {
     anniv_mq() { S.fund -= 0.008; addFav('mq', 5); gainCard('mqbro'); toast('活动费 80 万……获得线索「娘家弟弟的公司」'); },
     wh_read() { gainCard('qyplan'); addFav('qy', 15); if (ch('qy').state === '嘴硬') ch('qy').state = '心虚'; ch('qy').secret = true; },
     wh_skip() { addGrudge('qy', 10); },
+    // —— 第二章 ——
+    enr_truth() { S.prestige = clamp(S.prestige + 2, 0, 100); addGrudge('tt', 5); },
+    enr_cousin() { addFav('tt', 8); },
+    enr_tt() { addFav('tt', 3); },
+    lh_battle() { S.red++; S.prestige = clamp(S.prestige + 3, 0, 100); S.mood = clamp(S.mood + 5, 0, 100); S.flags.battle = true; },
+    lh_dinner() { addFav('sy', 5); S.flags.xbdDinner = true; },
+    lh_ask() { S.flags.sec_xbd = true; },
+    trap_force() { S.weekFlags.doLecture = 'tt_rapper'; },
+    trap_soft() {
+      S.topicsDone.tt_rapper = true; S.flags.ttAlly = true; S.flags.ttBack = true;
+      addFav('tt', 25); addGrudge('tt', -30); settleChar('tt'); toast('糖糖已理顺，金珠 +1');
+    },
+    trap_wait() { addGrudge('tt', -5); },
+    gua_stop() { S.flags.guaStop = true; addFav('qm', 15); if (ch('qm').state === '嘴硬') ch('qm').state = '心虚'; toast('启美好感 +15'); },
+    gua_lock() { addGrudge('wzh', 10); addGrudge('qm', 5); },
+    gua_skip() { S.fund -= 0.5; S.flags.guaLost = true; toast('集团资金 −0.5 亿'); },
+    debt_pay() { S.fund -= 0.1; addFav('wzh', 10); S.flags.debtPaid = true; toast('资金 −0.1 亿'); },
+    debt_wait() {},
+    debt_police() { gainCard('biao_iou'); S.prestige = clamp(S.prestige + 2, 0, 100); addGrudge('wzh', 10); },
+    qma_divorce() { S.flags.qmDivorce = true; },
+    qma_hotel() { S.biz.hotel.lead = 'qm'; toast('启美出任姜氏酒店负责人'); },
+    qma_self() { addFav('qm', 5); },
+    eng_zx() { gainCard('kv_studio'); addFav('zx', 5); },
+    eng_self() { gainCard('kv_office'); },
+    eng_zb() { gainCard('kv_driver'); },
+    wzh_win() { S.flags.wzhWin = true; S.flags.sec_wzh = true; },
+    kv_win() { S.flags.ch2Win = true; S.flags.sec_kv = true; addFav('tt', 20); settleChar('tt'); S.fund += 0.3; },
+  };
+  // 按存档状态切换的周事件（同一周，不同剧情）
+  const EVENT_SWITCH = {
+    qm_awake: () => (S.flags.wzhWin ? 'qm_awake' : 'qm_awake_soft'),
   };
   const NEEDS = {
     zx_soft: () => ch('zx').state !== '嘴硬' || ch('zx').fav >= 15,
+    tt_ready: () => !!S.flags.metXbd && KV_CARDS.some((c) => S.cards.includes(c) || S.used.includes(c)),
+    has_qmsign: () => S.cards.includes('qmsign') || S.used.includes('qmsign'),
   };
   function gainCard(id) {
     if (S.cards.includes(id) || S.used.includes(id)) return;
@@ -1204,10 +1845,29 @@ window.DATA = (function () {
     meta() { S.topics.qh_meta = true; S.ledgers.tech1 = true; },
     kitchen() { S.flags.kitchen = true; S.biz.shop.unlocked = true; S.ledgers.shop1 = true; addFav('sy', 15); settleChar('sy'); },
     shopping() { S.red++; S.flags.shopped = true; },
+    rapper() { S.topics.tt_rapper = true; },
+    livehouse() {
+      S.flags.metXbd = true; S.flags.kvKnown = true; S.met.xbd = true; S.met.kv = true; S.ledgers.kevin1 = true;
+      if (!S.flags.sec_xbd) S.flags.sec_xbd = !!S.flags.xbdDinner;
+    },
+    tt_after_force() { S.flags.ttPushed = true; addGrudge('tt', 25); addFav('tt', -15); },
+    debt() { S.topics.wzh_debt = true; S.ledgers.wzh1 = true; S.met.biao = true; },
+    qm_awake() { S.biz.hotel.unlocked = true; addFav('qm', 15); settleChar('qm'); toast('启美已理顺，金珠 +1'); },
+    qm_awake_soft() { S.biz.hotel.unlocked = true; addFav('qm', 5); },
+    qy_report() { settleChar('qy'); S.flags.qyReport = true; },
+    sch_date1() { S.red++; S.met.ly = true; },
+    sch_bag() { addFav('tt', 15); addGrudge('tt', -10); },
+    sch_date2() { S.red++; },
+    sch_canteen() {
+      addFav('tt', 10); S.flags.ttBack = true;
+      if (S.flags.ttPushed) { S.flags.ttPushed = false; addGrudge('tt', -20); toast('糖糖的心，被你拉回来了一点'); }
+    },
+    sch_date3() { S.red++; S.flags.dock = true; S.flags.sec_ly = true; },
   };
 
   async function playStory(id) {
     const steps = D.STORY[id];
+    if (vnDepth === 0) tnPor = 'tn';
     vnDepth++;
     try {
       for (const st of steps) {
@@ -1311,6 +1971,7 @@ window.DATA = (function () {
     v += cb;
     if (b.cid === 'mq') v -= (c.guard || 0) + (S.flags.mqGuard || 0);
     if (b.cid === 'qh' && b.topic.boss) v -= S.flags.qhGuard || 0;
+    if (b.cid === 'kv' && S.flags.ttPushed) v -= 15;
     v += aiBonus || 0;
     return { v: Math.max(5, v), m, cb };
   }
@@ -1344,7 +2005,7 @@ window.DATA = (function () {
       const c = D.CHARS[b.cid];
       let selCard = null;
       let busy = false;
-      const L = el('div', { class: 'layer lecture' });
+      const L = el('div', { class: 'layer lecture', 'data-cid': b.cid });
       setBg(L, 'bg_dinner', 'rgba(28, 16, 8, .84)');
       const opp = artUrl(porId(b.cid));
       if (opp) L.append(el('img', { class: 'lec-por', src: opp, alt: '' }));
@@ -1364,7 +2025,7 @@ window.DATA = (function () {
         el('div', { class: 'lec-top' },
           el('div', { class: 'lec-title' }, '训话对决 · ', b.topic.title),
           el('div', { class: 'lec-who' }, avatar(b.cid, 'lg'),
-            el('div', null, el('div', { class: 'lec-name' }, c.name, el('small', null, ` 辈分差 ${c.gen} 代`), b.topic.boss ? el('span', { class: 'boss-tag' }, 'BOSS') : null), shields, bar, roundTx))),
+            el('div', null, el('div', { class: 'lec-name' }, c.name, el('small', null, c.genLabel ? ` ${c.genLabel}` : ` 辈分差 ${c.gen} 代`), b.topic.boss ? el('span', { class: 'boss-tag' }, 'BOSS') : null), shields, bar, roundTx))),
         log, exBox, hint, cardRow, styleRow, freeBtn);
 
       function drawStatus() {
@@ -1480,15 +2141,16 @@ window.DATA = (function () {
           } else if (!b.topic.tutorial) {
             S.topicsDone[tid] = true;
             addFav(b.cid, 10);
-            if (settleChar(b.cid)) eff.push(`${c.short}已理顺，金珠 +1`);
+            if (!b.topic.noSettle && settleChar(b.cid)) eff.push(`${c.short}已理顺，金珠 +1`);
             if (tid === 'qh_meta') { S.fund += 0.5; S.flags.bossWin = true; eff.push('追回资金 +0.5 亿'); }
+            if (b.topic.winFx && EFFECTS[b.topic.winFx]) EFFECTS[b.topic.winFx]();
           }
         } else if (res === 'partial') {
-          if (ch(b.cid).state === '嘴硬') ch(b.cid).state = '心虚';
+          if (S.chars[b.cid] && ch(b.cid).state === '嘴硬') ch(b.cid).state = '心虚';
           addFav(b.cid, -5); eff.push(`${c.short}进入「心虚」`);
           if (!b.topic.generic && !b.topic.tutorial) S.topicsDone[tid] = true;
         } else {
-          S.prestige = clamp(S.prestige - 5, 0, 100); addGrudge(b.cid, 10); eff.push('威望 −5', `${c.short}怨气 +10`);
+          S.prestige = clamp(S.prestige - 5, 0, 100); addGrudge(b.cid, 10); eff.push('威望 −5', ...(S.chars[b.cid] ? [`${c.short}怨气 +10`] : []));
           line(b.cid, c.lose);
           if (!b.topic.generic && !b.topic.tutorial) S.topicsDone[tid] = true;
         }
@@ -1504,9 +2166,21 @@ window.DATA = (function () {
           } }, '继续')));
         save();
       }
+      (BOSS_INTRO[b.topicId] ? BOSS_INTRO[b.topicId](b) : []).forEach(([who, t]) => line(who, t, who === 'sys' ? 'dmg hit' : ''));
       exLine();
     });
   }
+  // Boss 开场：援军 / 逆风
+  const BOSS_INTRO = {
+    kv_boss(b) {
+      if (S.flags.ttAlly) {
+        b.prog += 40;
+        return [['tt', '我不嫁。太奶奶，你问吧。'], ...(S.flags.metXbd ? [['xbd', '（从后厨冲出来，围裙都没摘）Yo，Kevin——你的跑车是租的，你的爱也是租的！']] : []), ['sys', '🤝 援军：糖糖' + (S.flags.metXbd ? ' & 小板凳' : '') + ' —— 开场破防 +40']];
+      }
+      if (S.flags.ttPushed) return [['tt', '（站到 Kevin 身后）太奶奶，这是我自己的选择。'], ['sys', '⚠️ 糖糖站在 Kevin 那边 —— 每轮破防 −15']];
+      return [['tt', '（攥着衣角，看了你一眼）']];
+    },
+  };
 
   // ---------- 周流程 ----------
   async function startWeek(n) {
@@ -1517,7 +2191,8 @@ window.DATA = (function () {
     tab = 'chat';
     render();
     await morningChat(n);
-    const ev = D.WEEKS[n].event;
+    let ev = D.WEEKS[n].event;
+    if (EVENT_SWITCH[ev]) ev = EVENT_SWITCH[ev]();
     if (ev && ev !== 'boss') await playStory(ev);
     S.phase = 'action';
     tab = 'home';
@@ -1525,7 +2200,8 @@ window.DATA = (function () {
     render();
   }
   async function morningChat(n) {
-    const msgs = D.WEEKS[n].chat;
+    // 第三项是显示条件：flag 名，「!」开头表示取反
+    const msgs = D.WEEKS[n].chat.filter(([, , cond]) => !cond || (cond[0] === '!' ? !S.flags[cond.slice(1)] : !!S.flags[cond]));
     const L = el('div', { class: 'layer chat-layer' });
     const list = el('div', { class: 'chat-list' });
     const btn = el('button', { class: 'btn primary', 'data-bot': 'chat-done', disabled: true }, '看完了');
@@ -1557,7 +2233,9 @@ window.DATA = (function () {
       { k: 'talk', i: '🫖', n: '谈心', d: '好感 +，可能触发支线', cost: 1, fn: actTalk },
       { k: 'shrine', i: '🕯️', n: '祠堂上香', d: '威望 +3', cost: 1, fn: actShrine },
       { k: 'shop', i: '🧋', n: '逛街', d: '3 万 · 心情 +，爱你老己', cost: 1, fn: actShop },
-      { k: 'school', i: '🎓', n: '上学', d: '第二章开放', cost: 1, locked: true, fn: () => toast('第二章开放：海城大学 × 糖糖 × 陆砚') },
+      S.chapter >= 2
+        ? { k: 'school', i: '🎓', n: '上学', d: '心情 +8，为自己活一回', cost: 1, fn: actSchool }
+        : { k: 'school', i: '🎓', n: '上学', d: '第二章开放', cost: 1, locked: true, fn: () => toast('第二章开放：海城大学 × 糖糖 × 陆砚') },
     ];
     const top = el('div', { class: 'home-top' },
       el('div', { class: 'home-hint' }, '📜 ', WEEK_HINTS[S.week] || ''),
@@ -1573,7 +2251,7 @@ window.DATA = (function () {
     v.append(grid);
     if (S.cards.length) v.append(el('div', { class: 'my-cards' }, el('h4', null, '🃏 我的把柄卡'), ...S.cards.map((c) => el('div', { class: 'pcard static' }, D.CARDS[c].icon + ' ' + D.CARDS[c].name, el('small', null, D.CARDS[c].desc)))));
     if (S.spies.length) v.append(el('div', { class: 'spy-note' }, '🕵️ 侦探在跟踪：', S.spies.map((x) => D.CHARS[x].short).join('、'), '（家宴前交回）'));
-    v.append(el('button', { class: 'btn primary big dinner', 'data-bot': 'dinner', onclick: goDinner }, S.week === D.MAX_WEEK ? '🍲 家宴 · Boss 战' : '🍲 去家宴（结束本周）', S.ap > 0 ? el('small', null, `还剩 ${S.ap} 点精力`) : null));
+    v.append(el('button', { class: 'btn primary big dinner', 'data-bot': 'dinner', onclick: goDinner }, S.week === chEnd() ? (S.chapter === 2 ? '💍 订婚宴 · Boss 战' : '🍲 家宴 · Boss 战') : '🍲 去家宴（结束本周）', S.ap > 0 ? el('small', null, `还剩 ${S.ap} 点精力`) : null));
   }
   async function doAction(a) {
     if (S.ap < a.cost) return;
@@ -1592,11 +2270,11 @@ window.DATA = (function () {
       $('#overlay').append(M);
     });
   }
-  function pickChar(title, filter, extra) {
+  function pickChar(title, filter, extra, pool) {
     return new Promise((res) => {
       const M = el('div', { class: 'layer modal' });
       const list = el('div', { class: 'pick-list' });
-      KIDS.filter(filter || (() => true)).forEach((k) => list.append(el('button', { class: 'pick', 'data-bot': 'pick', onclick: () => { M.remove(); res(k); } },
+      (pool || KIDS).filter(filter || (() => true)).forEach((k) => list.append(el('button', { class: 'pick', 'data-bot': 'pick', onclick: () => { M.remove(); res(k); } },
         avatar(k, 'sm'), el('div', null, el('b', null, D.CHARS[k].name), el('small', null, extra ? extra(k) : `好感 ${ch(k).fav} · ${ch(k).state}`)))));
       M.append(el('div', { class: 'card' }, el('h3', null, title), list, el('button', { class: 'btn', onclick: () => { M.remove(); res(null); } }, '取消')));
       $('#overlay').append(M);
@@ -1633,11 +2311,38 @@ window.DATA = (function () {
   }
   async function actSpy() {
     if (S.cash < 5) { toast('私房钱不够了'); return false; }
-    const k = await pickChar('🕵️ 跟踪谁？', (k) => !S.spies.includes(k) && !S.cards.includes(D.SPY_RESULT[k]) && !S.used.includes(D.SPY_RESULT[k]), (k) => '可能获得：' + (D.CARDS[D.SPY_RESULT[k]].name));
+    const canSpy = (k) => !S.spies.includes(k) && !S.cards.includes(D.SPY_RESULT[k]) && !S.used.includes(D.SPY_RESULT[k]);
+    const pool = [...(S.flags.kvKnown ? ['kv'] : []), ...KIDS].filter(canSpy);
+    if (!pool.length) { toast('侦探说：能查的，都查完了'); return false; }
+    const k = await pickChar('🕵️ 跟踪谁？', null, (k) => '可能获得：' + (D.CARDS[D.SPY_RESULT[k]].name), pool);
     if (!k) return false;
     S.cash -= 5;
     S.spies.push(k);
     toast(`侦探出发了，家宴前回报`);
+  }
+  // 上学：按顺序触发校园事件，条件不满足的先跳过；都触发过就随机一段日常
+  const SCHOOL_SEQ = [
+    { id: 'sch_date1' },
+    { id: 'sch_bag' },
+    { id: 'sch_date2', minWeek: 11 },
+    { id: 'sch_canteen', need: () => S.flags.metXbd },
+    { id: 'sch_date3', minWeek: 13 },
+  ];
+  const SCHOOL_FLUFF = [
+    '你在图书馆睡着了。醒来的时候，身上盖着一件建筑系的外套。',
+    '你在食堂吃到一份「酱鸭饭」。差了半分钟火候。',
+    '你第一次交作业，老师给了 A+，批注：「史料详实，仿佛亲历」。',
+    '糖糖在走廊上和你擦肩而过，假装没看见，又回头说了句：「你衣领翻了。」',
+    '体育课测八百米。你跑了第一，班长问你平时怎么练的。你说：蹬三轮。',
+  ];
+  async function actSchool() {
+    S.mood = clamp(S.mood + 8, 0, 100);
+    S.weekFlags.selfCare = true;
+    const done = S.flags.school;
+    const next = SCHOOL_SEQ.find((e) => !done[e.id] && (!e.minWeek || S.week >= e.minWeek) && (!e.need || e.need()));
+    if (next) { done[next.id] = true; await playStory(next.id); }
+    else await playLines([[null, rand(SCHOOL_FLUFF)]]);
+    toast('心情 +8');
   }
   async function actAudit() {
     const avail = Object.keys(D.LEDGERS).filter((id) => S.ledgers[id] && !S.ledgersDone[id]);
@@ -1711,10 +2416,11 @@ window.DATA = (function () {
     }
     S.spies = [];
     render();
-    if (S.week === D.MAX_WEEK) {
-      await playStory('boss_pre');
-      const r = await runLecture('qh_meta');
-      await playStory(r === 'win' ? 'boss_win' : 'boss_lose');
+    if (S.week === chEnd()) {
+      const bs = D.CHAPTERS[S.chapter].boss;
+      await playStory(bs.pre);
+      const r = await runLecture(bs.topic);
+      await playStory(r === 'win' ? bs.win : bs.lose);
       await settle(true);
       S.phase = 'end';
       save();
@@ -1728,7 +2434,14 @@ window.DATA = (function () {
       await playLines([[null, '今天只吃饭。守业给你夹了一块酱鸭，子轩难得没看手机。'], ['tn', '吃吧，凉了就不好吃了。']]);
       toast('全家好感 +3，怨气 −5');
     } else if (choice) {
-      await runLecture(choice.topic, choice.cid);
+      const t = D.TOPICS[choice.topic];
+      let go = true;
+      if (t && t.trap) { S.weekFlags.doLecture = null; await playStory(t.trap); go = S.weekFlags.doLecture === choice.topic; }
+      if (go) {
+        const r = await runLecture(choice.topic, choice.cid);
+        const after = t && t.after && (t.after[r] || t.after.any);
+        if (after) await playStory(after);
+      }
     }
     await settle(false);
     await startWeek(S.week + 1);
@@ -1740,7 +2453,7 @@ window.DATA = (function () {
       KIDS.forEach((k) => {
         const topics = Object.keys(D.TOPICS).filter((t) => D.TOPICS[t].char === k && S.topics[t] && !S.topicsDone[t] && !D.TOPICS[t].tutorial);
         const btns = topics.map((t) => D.TOPICS[t].boss
-          ? el('button', { class: 'tp locked', onclick: () => toast(`第 ${D.MAX_WEEK} 周家宴 · Boss 战`) }, '🔒 ' + D.TOPICS[t].title)
+          ? el('button', { class: 'tp locked', onclick: () => toast(`第 ${chEnd()} 周家宴 · Boss 战`) }, '🔒 ' + D.TOPICS[t].title)
           : el('button', { class: 'tp hot', 'data-bot': 'topic', onclick: () => { M.remove(); res({ topic: t, cid: k }); } }, '🔥 ' + D.TOPICS[t].title));
         if (k !== 'sy' || ch('sy').state !== '已理顺') btns.push(el('button', { class: 'tp', onclick: () => { M.remove(); res({ topic: 'generic', cid: k }); } }, '最近表现'));
         list.append(el('div', { class: 'pick dinner-row' }, avatar(k, 'sm'), el('div', null, el('b', null, D.CHARS[k].name, el('small', null, ` ${ch(k).state}`)), el('div', { class: 'tps' }, ...btns))));
@@ -1791,6 +2504,7 @@ window.DATA = (function () {
       $('#overlay').append(M);
     });
     if (!final && S.week === 3 && !S.flags.kitchen) await playStory('kitchen');
+    if (!final && S.chapter >= 2 && S.biz.tech.lead === 'qy' && ch('qy').state !== '已理顺') await playStory('qy_report');
     render();
   }
 
@@ -1799,9 +2513,20 @@ window.DATA = (function () {
     S.phase = 'end';
     tab = 'home';
     render();
-    document.title = 'DEMO_END';
+    if (S.chapter >= D.LAST_CHAPTER) document.title = 'DEMO_END';
+  }
+  async function startChapter(n) {
+    S.chapter = n;
+    S.phase = 'prologue';
+    tab = 'home';
+    save();
+    $('#view').innerHTML = '';
+    const cd = D.CHAPTERS[n];
+    if (cd.intro) await playStory(cd.intro);
+    await startWeek(cd.start);
   }
   function viewEnd(v) {
+    if (S.chapter === 2) return viewEnd2(v);
     const settled = KIDS.filter((k) => ch(k).state === '已理顺').map((k) => D.CHARS[k].short);
     v.append(el('div', { class: 'end' },
       artUrl('key_title') ? el('img', { class: 'end-key', src: artUrl('key_title'), alt: '' }) : null,
@@ -1815,6 +2540,26 @@ window.DATA = (function () {
       el('p', null, '已理顺：', settled.length ? settled.join('、') : '还没有'),
       el('div', { class: 'next-ch' }, el('h4', null, '第二章预告 · 家族群炸了'),
         el('p', null, '太奶奶入学海城大学，和曾孙女糖糖成了同学。糖糖要嫁给说唱歌手，全家炸锅——可真正的骗子，是另一个人。码头边，一个和初恋长得一模一样的年轻人，回头看了她一眼。')),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn', onclick: () => { tab = 'scenes'; render(); } }, '🎬 名场面册'),
+        el('button', { class: 'btn primary', 'data-bot': 'next-ch', onclick: () => startChapter(2) }, '▶ 进入第二章')),
+      el('button', { class: 'btn ghost', 'data-bot': 'restart', onclick: () => { localStorage.removeItem(SAVE_AUTO); startNew(); } }, '从头再玩一次')));
+  }
+  function viewEnd2(v) {
+    const settled = KIDS.filter((k) => ch(k).state === '已理顺').map((k) => D.CHARS[k].short);
+    v.append(el('div', { class: 'end' },
+      artUrl('key_title') ? el('img', { class: 'end-key', src: artUrl('key_title'), alt: '' }) : null,
+      el('h2', null, S.flags.ch2Win ? '第二章 · 家族群炸了 · 完' : '第二章 · 完（未完全胜利）'),
+      el('p', { class: 'muted' }, S.flags.ch2Win ? 'Kevin 招了：幕后是顾氏集团。美琴转发了举牌新闻，又撤回了。' : 'Kevin 全身而退。顾氏举牌 15%，美琴转发了新闻，又撤回了。'),
+      el('div', { class: 'end-stats' },
+        el('div', null, el('b', null, fmtFund(S.fund)), el('small', null, '集团资金')),
+        el('div', null, el('b', null, S.prestige), el('small', null, '威望')),
+        el('div', null, el('b', null, `${S.gold} / ${S.red}`), el('small', null, '金珠 / 红珠')),
+        el('div', null, el('b', null, `${S.scenes.length} / ${Object.keys(D.SCENES).length}`), el('small', null, '名场面'))),
+      el('p', null, '已理顺：', settled.length ? settled.join('、') : '还没有'),
+      el('p', { class: 'muted' }, S.red >= S.gold ? '🧮 红珠不少于金珠——这一章，你也为自己活了。' : '🧮 金珠比红珠多。家理得不错，可你自己呢？'),
+      el('div', { class: 'next-ch' }, el('h4', null, '第三章预告 · 股东大会（开发中）'),
+        el('p', null, '顾氏持股 15%，美琴投了赞成票。股东大会上，每一个子孙手里的票，都要算清楚。' + (S.flags.dock ? '码头边，陆砚终于翻开了爷爷的日记。第一页写着：1944 年 6 月 3 日。对不起。' : '海城大学里，有个建筑系的年轻人，一直在找一张老照片里的姑娘。'))),
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => { tab = 'scenes'; render(); } }, '🎬 名场面册'),
         el('button', { class: 'btn primary', 'data-bot': 'restart', onclick: () => { localStorage.removeItem(SAVE_AUTO); startNew(); } }, '再玩一次'))));
@@ -1847,6 +2592,18 @@ window.DATA = (function () {
             el('div', { class: 'tc-secret' }, '🔍 秘密：', s.secret ? c.secret : '？？？（谈心 2 次或训话可能发现）'))));
       });
     });
+    const met = Object.keys(D.CHARS).filter((k) => D.CHARS[k].outsider && S.met && S.met[k]);
+    if (met.length) {
+      v.append(el('h4', { class: 'gen' }, '海城的人（外人）'));
+      met.forEach((k) => {
+        const c = D.CHARS[k];
+        v.append(el('div', { class: 'tree-card outsider' }, avatar(k),
+          el('div', { class: 'tc-body' },
+            el('div', { class: 'tc-h' }, el('b', null, c.name), el('small', null, ` ${c.age} 岁 · ${c.role}`)),
+            el('div', { class: 'tc-intro' }, c.intro),
+            c.secret ? el('div', { class: 'tc-secret' }, '🔍 秘密：', S.flags['sec_' + k] ? c.secret : '？？？') : null)));
+      });
+    }
   }
   function viewBiz(v) {
     v.append(el('div', { class: 'page-h' }, '🏢 姜氏集团'), el('p', { class: 'muted pad' }, '把对的人放在对的位置：营收 = 基础 × 能力 × 适配（放对 ×1.5 / 放错 ×0.6）× 怨气折损。每周只能调整一次岗位。'));
@@ -1861,7 +2618,8 @@ window.DATA = (function () {
         el('div', { class: 'biz-h' }, el('b', null, bz.icon, ' ', bz.name), el('span', null, `预计周营收 ${r.v.toFixed(2)} 亿`)),
         el('label', null, '负责人：', sel),
         key === 'tech' && st.lead === 'qh' && ch('qh').state !== '已理顺' ? el('p', { class: 'warn-t' }, '⚠️ 启航负责期间，元宇宙酱鸭每周烧钱 0.2 亿') : null,
-        key === 'tech' ? el('p', { class: 'muted' }, '小提示：仓库里有个人，三年前就写好了科技部的改革方案。') : null));
+        key === 'tech' ? el('p', { class: 'muted' }, '小提示：仓库里有个人，三年前就写好了科技部的改革方案。') : null,
+        key === 'hotel' ? el('p', { class: 'muted' }, '小提示：启美二十岁时，被美院录取过。') : null));
     }
   }
   function viewScenes(v) {
