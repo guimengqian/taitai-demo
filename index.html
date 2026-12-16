@@ -336,6 +336,30 @@ textarea { width: 100%; font: inherit; padding: 10px; border-radius: 10px; borde
 /* 场景背景缺图时，剧情层用不透明暖色底，免得透出底下的页面 */
 .vn:not(.has-bg) { background: radial-gradient(circle at 50% 35%, #6b4428, #2a1a10 75%); }
 
+/* ---------- 可玩性扩展：能力条 / 行动分组 / 称号 ---------- */
+.stat-strip { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: #fffaf0; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: -4px 0 4px; text-align: left; }
+.stat-strip .ss { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.stat-strip .ss em { font-style: normal; white-space: nowrap; color: var(--wood); }
+.stat-strip .ss b { font-size: 12px; min-width: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.stat-strip .meter, .stat-row .meter { flex: 1; display: block; height: 6px; background: #eadbc0; border-radius: 99px; overflow: hidden; }
+.stat-strip .meter i, .stat-row .meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); }
+.act-group { margin: 14px 2px 6px; font-size: 13px; color: var(--wood); }
+.act small { min-height: 2.6em; }
+.me-card { border-color: var(--gold); background: linear-gradient(180deg, #fff7e0, #fffaf0); }
+.stat-row { margin-top: 6px; }
+.stat-row .sr-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.stat-row .sr-h b:first-child { white-space: nowrap; }
+.stat-row small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.me-card .tb-book { display: block; margin-top: 8px; font-size: 12px; color: var(--wood); }
+.title-box { background: linear-gradient(180deg, var(--red2), var(--red)); color: #fff7ed; border-radius: 14px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 0 0 2px var(--gold); }
+.title-box .tb-label { font-size: 11px; letter-spacing: 3px; color: var(--gold2); }
+.title-box .tb-main { font-size: 24px; font-weight: 900; margin: 4px 0; text-shadow: 2px 2px 0 #450a0a; }
+.title-box p { margin: 0; font-size: 13px; line-height: 1.6; }
+.title-box .tb-more { font-size: 12px; margin-top: 6px; color: var(--gold2); }
+.title-box .tb-book { font-size: 12px; margin-top: 8px; opacity: .85; }
+/* 背景图还没加载完时，剧情层也保持不透明 */
+.vn { background-color: #2a1a10; }
+
 </style>
 </head>
 <body>
@@ -1459,6 +1483,187 @@ window.DATA = (function () {
     ],
   };
 
+  // ---------- 太奶奶的能力养成 ----------
+  // 行动会涨能力；能力到 unlock.at 解锁新行动，也会让老玩法更好用
+  const STATS = {
+    calc: { name: '账术', icon: '🧮', init: 20, effect: '查账时间更长；≥60 多一次老算盘提示；巡店进账更多', unlock: { at: 35, act: 'auditx', name: '突击审计' } },
+    talk: { name: '口才', icon: '🗣️', init: 15, effect: '训话每轮破防 + 口才÷10', unlock: { at: 35, act: 'live', name: '开直播' } },
+    net: { name: '人脉', icon: '🤝', init: 10, effect: '侦探更便宜；每 35 点多一个侦探人手', unlock: { at: 35, act: 'favor', name: '托关系' } },
+    learn: { name: '学识', icon: '📚', init: 5, effect: '上学收获更多；随机事件里有学识选项', unlock: { at: 35, act: 'lecture', name: '开讲座' } },
+  };
+
+  // 新行动的随机文案
+  const ACTION_TEXT = {
+    patrol: [
+      '你去老店后厨转了一圈，把酱料账对了一遍，抓出一桶「多报」的八角。',
+      '你在店门口站了半天，数清了一中午的客流。经理说：小姑娘你是来实习的吗？',
+      '你翻了三个月的进货单，把一家供应商的价格砍下来两成。',
+      '你蹲在仓库清点库存，发现一箱「已报损」的鸭子好好地躺在冰柜里。',
+    ],
+    live: [
+      '你开播卖酱鸭。弹幕：「这个小姑娘说话怎么像我太奶奶」「下单了，太奶奶别骂了」。',
+      '你在直播间教大家看账本。三万人在线，有人刷：「求太奶奶查查我老公的账」。',
+      '你在直播间连麦了一个「霸总」主播，三句话把他说得关了播。',
+    ],
+    live_fail: '直播时子轩在镜头后面喊了一声「太奶奶」。弹幕炸了：「剧本吧」「营销号」。你只好下播。',
+    auditx: [
+      '你带着钟伯，直接冲进财务部。美琴的助理手里的文件夹，掉在了地上。',
+      '你在月底最后一天突击封账，一笔「预付款」当场退了回来。',
+      '你调出了三年的报销单，一张一张对。有人请了病假。',
+    ],
+    mahjong_win: ['你在茶楼和太太团搓了一下午麻将，清一色自摸。', '王太太点了你三次炮，脸都绿了。', '你算牌比算账还快，一桌人管你叫「雀神妹妹」。'],
+    mahjong_lose: ['手气不好，一下午只胡了一把屁胡。', '你被李太太截了胡。她笑得像中了彩票。'],
+    mahjong_gossip: '牌桌上，太太们聊起了姜家的事。你听到一句：',
+    drama: [
+      '你刷了一晚上短剧，学会了一句：「三年之期已到，恭迎龙王归位。」',
+      '你记了满满一页台词：「你以为我在第一层，其实我在第五层。」',
+      '你学会了短剧标准开场：「跪下！你知道我是谁吗？」',
+      '你看完了《十八岁太奶奶驾到》第一季，评价：「拍得一般，不如我本人。」',
+    ],
+    nightread: ['你点着台灯，把集团近五年的报表从头翻到尾。', '你对着老算盘拨了一夜，把一本假账的套路摸得清清楚楚。'],
+    rest: ['你睡了一个懒觉。一百年来，第一次没有人叫你起床。', '你在花园的躺椅上晒了一下午太阳。钟伯给你盖了条毯子。'],
+    feast: ['你在老宅摆了一桌酱鸭宴。子轩吃了三只，守业的眼眶红了。', '你请全家去吃了一顿火锅。志豪抢着买单，最后发现没带钱包。'],
+    lecture: ['你在历史系开了一场讲座：《1940 年代海城码头的小本生意》。台下坐满了人，有人哭了。', '你讲了一堂「老海城的物价」，学生们说比课本生动一百倍。'],
+  };
+
+  // ---------- 随机事件与彩蛋（周结算后随机蹦出，一局里每个最多一次）----------
+  // lines：[说话人, 台词]，说话人 null 为旁白、'inner' 为太奶奶内心
+  // need：{ cash } / { stat: { talk: 30 } } / { card } / { flag }；fx：cash / fund / prestige / mood / red / stat / fav / grudge / card / secret / flag，数组表示随机区间
+  const RANDOM_EVENTS = [
+    { id: 'pengci', title: '碰瓷', loc: '老街 · 菜市场口', bg: 'bg_house',
+      lines: [[null, '你骑着三轮车去买菜，一个大爷「哎哟」一声倒在了车前。'], [null, '大爷：「小姑娘，你撞了我，赔两千！」']],
+      choice: [
+        { t: '赔钱了事（私房钱 −2 万）', fx: { cash: -2, mood: -3 }, res: '大爷收了钱，健步如飞地走了。' },
+        { t: '「大爷，我一百岁了。咱俩谁扶谁？」', need: { stat: { talk: 30 } }, fx: { prestige: 3, mood: 6, stat: { talk: 2 } }, res: '大爷愣了三秒，爬起来就跑。围观群众鼓起了掌。' },
+        { t: '「老钟，调一下路口的监控。」', fx: { stat: { net: 3 } }, res: '钟伯的电话还没打完，大爷已经不见了。' },
+      ] },
+    { id: 'scout', title: '星探', loc: '海城 · 商业街', bg: 'bg_milktea',
+      lines: [[null, '一个戴墨镜的男人拦住你：「妹妹，你这张脸，这个气质，签我们公司，三个月让你上热搜。」']],
+      choice: [
+        { t: '签了，体验一下当网红', fx: { cash: 15, prestige: -3, stat: { talk: 3 } }, res: '你拍了一组「民国风少女」写真，赚了十五万。家族群里，子轩发了十个问号。' },
+        { t: '「你签我曾孙吧，他做梦都想红。」', fx: { fav: { zx: 12 } }, res: '子轩去试镜了。回来的时候，他第一次喊你「太奶，你是我的神」。' },
+        { t: '「不签。我已经红过一次了，1944 年。」', fx: { prestige: 2, mood: 3 }, res: '' },
+      ] },
+    { id: 'squaredance', title: '广场舞', loc: '老街 · 小广场', bg: 'bg_house',
+      lines: [[null, '傍晚的小广场。广场舞队的队长王阿姨拉住你：「小姑娘，缺个领舞，来不来？」'], ['inner', '王阿姨……是我当年隔壁摊卖馄饨的王家小闺女。她都七十了。']],
+      choice: [
+        { t: '「来！」', fx: { mood: 10, stat: { net: 5 } }, res: '你跳了一整晚。王阿姨说你的步子，像极了她小时候见过的一个卖鸭子的姐姐。' },
+        { t: '「我只会扭秧歌。」', fx: { mood: 5, stat: { net: 2 } }, res: '全场改跳秧歌。' },
+      ] },
+    { id: 'redpacket', title: '抢红包', loc: '姜家相亲相爱一家人', bg: 'bg_house',
+      lines: [['sy', '[红包] 大吉大利'], [null, '你抢到了 0.01 元。子轩抢到了 199.99 元。']],
+      choice: [
+        { t: '发一个 8.8 万的大红包，镇一镇场子', need: { cash: 9 }, fx: { cash: -9, prestige: 3, fav: { zx: 5, qm: 5, tt: 5, sy: 3 } }, res: '群里刷了五十条「谢谢太奶奶」。志豪抢了两次。' },
+        { t: '回一个 0.01 元的红包，备注「找零」', fx: { fav: { zx: 6 }, mood: 4 }, res: '子轩：「太奶，你是懂阴阳的。」' },
+        { t: '不理', fx: {}, res: '' },
+      ] },
+    { id: 'recognized', title: '认出来了', loc: '老街 · 菜市场', bg: 'bg_kitchen',
+      lines: [[null, '菜市场里，一个卖菜的老奶奶盯着你看了很久。'], [null, '老奶奶：「姑娘……你长得好像我小时候，码头边上卖酱鸭的阿雪姐姐。」']],
+      choice: [
+        { t: '「我就是。」', fx: { red: 1, mood: 10 }, res: '老奶奶笑了，没当真。她往你篮子里塞了一把小葱：「阿雪姐姐那时候，也总多给我一块鸭脖。」' },
+        { t: '「那是我太奶奶。」', fx: { mood: 4 }, res: '老奶奶点点头：「难怪。」' },
+      ] },
+    { id: 'lottery', title: '刮刮乐', loc: '老宅 · 客厅', bg: 'bg_house',
+      lines: [['zx', '太奶，送你一张刮刮乐！我在直播间抽奖抽到的！']],
+      choice: [
+        { t: '刮开看看', fx: { cash: [0, 20] }, res: '你刮开了。' },
+        { t: '「你自己刮。中了算你的。」', fx: { fav: { zx: 6 } }, res: '子轩刮出了「谢谢惠顾」，但他很开心。' },
+      ] },
+    { id: 'oldfriend', title: '养老院的老姐妹', loc: '海城 · 夕阳红养老院', bg: 'bg_bedroom',
+      lines: [['zb', '太奶奶，养老院来电话。您当年的老姐妹周阿婆，下周过九十九岁生日，一直念叨着您。']],
+      choice: [
+        { t: '亲自去看她（私房钱 −2 万买礼物）', need: { cash: 2 }, fx: { cash: -2, red: 1, mood: 10 }, res: '周阿婆拉着你的手：「你是阿雪的孙女吧？真像。」你没解释，给她剥了一下午的橘子。' },
+        { t: '让钟伯送一盒酱鸭过去', fx: { mood: 3, fav: { sy: 3 } }, res: '' },
+      ] },
+    { id: 'tonic', title: '美琴的补品', loc: '老宅 · 花厅', bg: 'bg_house',
+      lines: [['mq', '妈，这是我托人从长白山带的人参，您补补。'], ['inner', '盒子包装很新，标签撕掉了一半。']],
+      choice: [
+        { t: '收下，炖了喝', fx: { mood: 5, fav: { mq: 5 } }, res: '味道不错。……大概真的只是人参。' },
+        { t: '让钟伯拿去查一查是哪儿买的', need: { stat: { net: 30 } }, fx: { card: 'mqbro', stat: { net: 2 } }, res: '钟伯查到：人参是美琴弟弟的公司「采购」的，一盒报账八万。' },
+        { t: '「美琴，你也补补。」原样推回去', fx: { stat: { talk: 2 }, grudge: { mq: 4 } }, res: '' },
+      ] },
+    { id: 'midnight', title: '宵夜', loc: '老宅 · 厨房 · 深夜', bg: 'bg_kitchen',
+      lines: [[null, '深夜，厨房飘出酱香。守业端出一碗面：「妈，我睡不着，做了点宵夜。」']],
+      choice: [
+        { t: '「坐下，一起吃。」', fx: { mood: 8, fav: { sy: 6 } }, res: '母子俩吃完了一锅面，谁也没提集团的事。' },
+        { t: '「火候差了半分钟。」', fx: { fav: { sy: 2 }, stat: { talk: 1 } }, res: '守业笑了：「您还是那句话。」' },
+      ] },
+    { id: 'qh_ppt', title: '启航的新 PPT', loc: '老宅 · 书房', bg: 'bg_study', cond: { flag: 'bossWin' },
+      lines: [['qh', '奶奶，我反思了。这是我的新项目：《酱鸭 × 短剧：内容电商新范式》。'], [null, 'PPT 一共 86 页。']],
+      choice: [
+        { t: '耐心听完（心情 −3）', fx: { mood: -3, fav: { qh: 8 } }, res: '听到第 60 页，你发现这次……居然有几分道理。' },
+        { t: '「行，你说得对。」', fx: { stat: { talk: 3 } }, res: '启航愣住了，说了句「谢谢奶奶」，自己把 PPT 删了一半。' },
+        { t: '「先拿去给启月看。」', fx: { fav: { qy: 6, qh: -3 } }, res: '' },
+      ] },
+    { id: 'zx_leak', title: '直播翻车', loc: '子轩的直播间', bg: 'bg_house', cond: { maxChapter: 1 },
+      lines: [['zx', '家人们，我跟你们说，我们家最近可刺激了，我爸亏了三个亿——'], [null, '直播间人数从 300 涨到了 3 万。']],
+      choice: [
+        { t: '冲进镜头，亲自救场', need: { stat: { talk: 35 } }, fx: { prestige: 5, cash: 5, stat: { talk: 2 } }, res: '你对着镜头说：「家丑可以外扬，酱鸭也可以外卖。链接在下面。」卖了两千单。' },
+        { t: '让他立刻删视频', fx: { prestige: 1, grudge: { zx: 6 } }, res: '' },
+        { t: '算了，随他', fx: { prestige: -4 }, res: '「豪门 CEO 亏三亿」上了同城热搜。' },
+      ] },
+    { id: 'wzh_pills', title: '保健品', loc: '老宅 · 客厅', bg: 'bg_house', cond: { notFlag: 'wzhWin' },
+      lines: [['wzh', '奶奶！我代理了一款纳米量子富氢水，喝了能年轻二十岁！'], ['inner', '我已经年轻了八十二岁。']],
+      choice: [
+        { t: '买两箱（私房钱 −5 万）', need: { cash: 5 }, fx: { cash: -5, fav: { wzh: 6 } }, res: '' },
+        { t: '「你先喝。喝到十八岁再来找我。」', fx: { stat: { talk: 2 }, grudge: { wzh: 5 } }, res: '' },
+        { t: '让钟伯查查这家公司', fx: { card: 'wzhdebt', stat: { net: 2 } }, res: '钟伯查到：志豪的手机上，每天都有「最后三天」的短信。' },
+      ] },
+    { id: 'tt_night', title: '睡了吗', loc: '深夜 · 微信', bg: 'bg_bedroom', cond: { minChapter: 2 },
+      lines: [['tt', '睡了吗'], [null, '凌晨一点十七分。']],
+      choice: [
+        { t: '「没睡。怎么了？」', fx: { fav: { tt: 8 }, mood: 2 }, res: '你们聊到了三点。她说她小时候，最想要的是有人来开家长会。' },
+        { t: '「睡了。」', fx: { grudge: { tt: 4 } }, res: '' },
+      ] },
+    { id: 'postcard', title: '一张明信片', loc: '海城大学 · 信箱', bg: 'bg_campus', cond: { minChapter: 2, flag: 'sch_date1' },
+      lines: [[null, '你的信箱里有一张手绘明信片：老码头，一辆三轮车，一个穿蓝布衫的姑娘。'], [null, '背面写着：「画得不像，下次请你当模特。——陆砚」']],
+      choice: [
+        { t: '回一张：画一只酱鸭', fx: { red: 1, mood: 8 }, res: '' },
+        { t: '夹进日记本里', fx: { mood: 5 }, res: '' },
+      ] },
+    { id: 'zb_bday', title: '钟伯的生日', loc: '老宅 · 门房', bg: 'bg_house',
+      lines: [[null, '你翻日历时才发现：今天是钟伯七十八岁生日。他在门房里，一个人吃了一碗面。']],
+      choice: [
+        { t: '买个蛋糕，全家给他过（私房钱 −3 万）', need: { cash: 3 }, fx: { cash: -3, prestige: 3, mood: 6 }, res: '钟伯吹蜡烛的时候，偷偷擦了一下眼睛。' },
+        { t: '陪他喝两杯', fx: { mood: 5, stat: { net: 2 } }, res: '钟伯讲了一晚上您年轻时候的事。有一半，你自己都忘了。' },
+      ] },
+    { id: 'tax', title: '税务抽查', loc: '姜氏集团 · 财务部', bg: 'bg_study',
+      lines: [[null, '税务局来了两个人，要抽查集团近三年的账。财务部乱成一锅粥。']],
+      choice: [
+        { t: '亲自坐镇对账', need: { stat: { calc: 35 } }, fx: { fund: 0.1, prestige: 4, stat: { calc: 3 } }, res: '你一个人对完了三年的账，顺手退回了一笔多缴的税。' },
+        { t: '交给美琴处理', fx: { fund: -0.05, fav: { mq: 4 } }, res: '美琴处理得很好。好得让人不放心。' },
+      ] },
+    { id: 'abacus_egg', title: '老算盘', loc: '老宅 · 卧室 · 深夜', bg: 'bg_bedroom',
+      lines: [[null, '半夜，桌上的老算盘自己「哒」地响了一声。'], [null, '你拨开灯，发现金珠和红珠，各自又亮了一点点。']],
+      choice: [
+        { t: '对着算盘说：「我知道，两边都要顾。」', fx: { mood: 6 }, res: '' },
+        { t: '把算盘擦一遍', fx: { stat: { calc: 2 } }, res: '' },
+      ] },
+    { id: 'hotsearch', title: '热搜：民国少女穿越', loc: '海城 · 热搜榜', bg: 'bg_milktea',
+      lines: [[null, '一张你在码头的照片，和 1944 年那张老照片被网友拼在了一起。'], [null, '热搜第三：#民国少女穿越到2026#']],
+      choice: [
+        { t: '用小号评论：「我就是。」', fx: { prestige: 4, stat: { talk: 2 }, mood: 5 }, res: '这条评论被顶到了第一，点赞十万。没有人信。' },
+        { t: '让钟伯联系平台撤热搜', need: { stat: { net: 25 } }, fx: { prestige: 1, stat: { net: 2 } }, res: '' },
+        { t: '不管它', fx: {}, res: '三天后，热搜自己下去了。' },
+      ] },
+  ];
+
+  // ---------- 结局称号（每章结束时结算；获得过的称号跨存档收藏）----------
+  // 第一个满足条件的是本章「主称号」，其余满足的也一并收进图鉴
+  const TITLES = [
+    { id: 'god', name: '百年姜记', desc: '八个子孙全部理顺，算盘的金珠和红珠一样亮。', cond: (S, n) => n >= 8 && S.red >= S.gold },
+    { id: 'iron', name: '铁腕家主', desc: '威望拉满，金珠成串。全家没人敢在群里发语音。', cond: (S, n) => n >= 5 && S.prestige >= 85 },
+    { id: 'self', name: '爱你老己', desc: '红珠不少于金珠——你没忘了，这一次也要为自己活。', cond: (S) => S.red >= S.gold && S.red >= 3 },
+    { id: 'calc', name: '算盘成精', desc: '账术 70。账本在你面前，没有秘密。', cond: (S) => S.stats.calc >= 70 },
+    { id: 'talk', name: '海城嘴替', desc: '口才 70。短剧台词，你比编剧还熟。', cond: (S) => S.stats.talk >= 70 },
+    { id: 'net', name: '人脉通天', desc: '人脉 70。从菜市场到茶楼，人人都卖你一个面子。', cond: (S) => S.stats.net >= 70 },
+    { id: 'learn', name: '迟到八十年的状元', desc: '学识 60。1944 年没念完的书，你念完了。', cond: (S) => S.stats.learn >= 60 },
+    { id: 'rich', name: '富可敌国', desc: '集团资金突破 15 亿。', cond: (S) => S.fund >= 15 },
+    { id: 'broke', name: '败家太奶奶', desc: '集团资金跌破 11 亿。……也算一种整顿。', cond: (S) => S.fund < 11 },
+    { id: 'alone', name: '众叛亲离', desc: '几乎没人被理顺，威望也不高。全家在群里@你，是为了要钱。', cond: (S, n) => n <= 1 && S.prestige < 45 },
+    { id: 'lazy', name: '躺平太奶奶', desc: '不争不抢，喝着奶茶看子孙们闹。', cond: () => true },
+  ];
+
   // 业务
   const BIZ = {
     tech: { name: '姜氏科技', icon: '💻', base: 0.12, fitKey: 'tech', defaultLead: 'qh' },
@@ -1474,7 +1679,7 @@ window.DATA = (function () {
   // 缺图时可以借用的同一地点的背景
   const BG_FALLBACK = { bg_banquet: 'bg_hall' };
 
-  return { EXCUSES, STYLES, COUNTER, TAITAI_LINES, CHARS, TOPICS, GENERIC_TOPIC, SCENES, CARDS, SPY_RESULT, LEDGERS, WEEKS, STORY, BIZ, CHAPTERS, BG_FALLBACK, LAST_CHAPTER: 2 };
+  return { EXCUSES, STYLES, COUNTER, TAITAI_LINES, CHARS, TOPICS, GENERIC_TOPIC, SCENES, CARDS, SPY_RESULT, LEDGERS, WEEKS, STORY, BIZ, CHAPTERS, BG_FALLBACK, LAST_CHAPTER: 2, STATS, ACTION_TEXT, RANDOM_EVENTS, TITLES };
 })();
 
 /* 《我十八岁，是你太奶奶》demo —— 引擎与界面 */
@@ -1537,12 +1742,21 @@ window.DATA = (function () {
     return n;
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const toastQ = [];
+  let toastBusy = false;
   function toast(msg) {
+    toastQ.push(msg);
+    if (toastQ.length > 3) toastQ.shift();
+    if (!toastBusy) nextToast();
+  }
+  function nextToast() {
     const t = $('#toast');
-    t.textContent = msg;
+    const m = toastQ.shift();
+    if (m == null) { toastBusy = false; return; }
+    toastBusy = true;
+    t.textContent = m;
     t.classList.add('show');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+    setTimeout(() => { t.classList.remove('show'); setTimeout(nextToast, 220); }, 1500);
   }
   // 美术：art/manifest.js 列出已生成的图片；没有的继续用 emoji 占位
   const ART = window.ART_READY || {};
@@ -1584,7 +1798,52 @@ window.DATA = (function () {
     s.met = s.met || {};
     s.biz.hotel = s.biz.hotel || { lead: null, unlocked: false };
     s.flags.school = s.flags.school || {};
+    if (!s.stats) { s.stats = {}; for (const k in D.STATS) s.stats[k] = D.STATS[k].init; }
+    s.seenEv = s.seenEv || [];
+    s.titles = s.titles || {};
     return s;
+  }
+  // ---------- 能力养成 ----------
+  function gainStat(k, v) {
+    const before = S.stats[k];
+    S.stats[k] = clamp(before + v, 0, 100);
+    const u = D.STATS[k].unlock;
+    if (before < u.at && S.stats[k] >= u.at) toast(`✨ ${D.STATS[k].name}达到 ${u.at}，解锁新行动「${u.name}」`);
+  }
+  const spySlots = () => 1 + Math.floor(S.stats.net / 35);
+  const spyCost = () => Math.max(2, 5 - Math.floor(S.stats.net / 25));
+  // 随机事件 / 剧情效果的通用结算：数字直接加，[a, b] 取随机整数
+  function applyFx(fx) {
+    const msg = [];
+    const val = (x) => (Array.isArray(x) ? x[0] + Math.floor(Math.random() * (x[1] - x[0] + 1)) : x);
+    const sign = (n) => (n >= 0 ? '+' + n : '−' + Math.abs(n));
+    if (fx.cash != null) { const n = val(fx.cash); S.cash = Math.max(0, S.cash + n); msg.push(`私房钱 ${sign(n)} 万`); }
+    if (fx.fund != null) { S.fund += fx.fund; msg.push(`集团资金 ${sign(fx.fund)} 亿`); }
+    if (fx.prestige != null) { S.prestige = clamp(S.prestige + fx.prestige, 0, 100); msg.push(`威望 ${sign(fx.prestige)}`); }
+    if (fx.mood != null) { S.mood = clamp(S.mood + fx.mood, 0, 100); msg.push(`心情 ${sign(fx.mood)}`); }
+    if (fx.red) { S.red += fx.red; msg.push(`红珠 +${fx.red}`); }
+    for (const k in fx.stat || {}) { gainStat(k, fx.stat[k]); msg.push(`${D.STATS[k].name} +${fx.stat[k]}`); }
+    for (const k in fx.fav || {}) { addFav(k, fx.fav[k]); msg.push(`${D.CHARS[k].short}好感 ${sign(fx.fav[k])}`); }
+    for (const k in fx.grudge || {}) { addGrudge(k, fx.grudge[k]); msg.push(`${D.CHARS[k].short}怨气 ${sign(fx.grudge[k])}`); }
+    if (fx.card) gainCard(fx.card);
+    if (fx.secret && S.chars[fx.secret]) ch(fx.secret).secret = true;
+    if (fx.flag) S.flags[fx.flag] = true;
+    return msg;
+  }
+  function needOk(n) {
+    if (!n) return true;
+    if (n.cash && S.cash < n.cash) return false;
+    for (const k in n.stat || {}) if (S.stats[k] < n.stat[k]) return false;
+    if (n.card && !S.cards.includes(n.card)) return false;
+    if (n.flag && !S.flags[n.flag]) return false;
+    return true;
+  }
+  function needText(n) {
+    const t = [];
+    if (n.cash) t.push(`私房钱 ≥ ${n.cash} 万`);
+    for (const k in n.stat || {}) t.push(`${D.STATS[k].name} ≥ ${n.stat[k]}（现在 ${S.stats[k]}）`);
+    if (n.card) t.push(`把柄卡「${D.CARDS[n.card].name}」`);
+    return '需要：' + t.join('、');
   }
   const chEnd = () => D.CHAPTERS[S.chapter].end;
   function save(key = SAVE_AUTO) {
@@ -1761,7 +2020,7 @@ window.DATA = (function () {
       box.innerHTML = '';
       box.append(el('div', { class: 'vn-name' }, '你的选择'));
       options.forEach((o, i) => {
-        const ok = !o.need || (NEEDS[o.need] && NEEDS[o.need]());
+        const ok = !o.need || (typeof o.need === 'function' ? o.need() : NEEDS[o.need] && NEEDS[o.need]());
         box.append(el('button', { class: 'btn choice-btn' + (ok ? '' : ' off'), 'data-bot': ok ? 'choice' : null, 'data-fx': o.fx, disabled: ok ? null : true, onclick: (e) => { e.stopPropagation(); if (ok) res(i); } }, o.t, ok ? null : el('small', null, '🔒 ' + (o.why || '条件不足'))));
       });
     });
@@ -1966,7 +2225,7 @@ window.DATA = (function () {
     const c = D.CHARS[b.cid];
     const ex = curEx(b).ex;
     const m = (D.COUNTER[ex] || {})[style] || 'normal';
-    let v = 20 + c.gen * 5 + (m === 'hit' ? 30 : m === 'weak' ? -15 : 0) + Math.floor(S.prestige / 5);
+    let v = 20 + c.gen * 5 + (m === 'hit' ? 30 : m === 'weak' ? -15 : 0) + Math.floor(S.prestige / 5) + Math.floor((S.stats ? S.stats.talk : 0) / 10);
     const cb = cardBonus(b, cardId);
     v += cb;
     if (b.cid === 'mq') v -= (c.guard || 0) + (S.flags.mqGuard || 0);
@@ -2134,6 +2393,7 @@ window.DATA = (function () {
         const eff = [];
         if (res === 'win') {
           S.prestige = clamp(S.prestige + 5, 0, 100); eff.push('威望 +5');
+          gainStat('talk', 3); eff.push('口才 +3');
           if (b.topic.generic) {
             addFav(b.cid, 10); eff.push(`${c.short}好感 +10`);
             if (ch(b.cid).state === '嘴硬') ch(b.cid).state = '心虚';
@@ -2226,31 +2486,65 @@ window.DATA = (function () {
   }
 
   // ---------- 老宅（行动） ----------
+  // 行动：k → 定义。req 不满足时显示锁和条件
+  const ACT_GROUPS = [
+    ['🏠 家事', ['audit', 'spy', 'talk', 'shrine', 'feast', 'favor']],
+    ['💼 生意', ['patrol', 'auditx', 'live']],
+    ['🌸 为自己', ['shop', 'school', 'mahjong', 'drama', 'nightread', 'rest', 'lecture']],
+  ];
+  function actDefs() {
+    return {
+      audit: { i: '🧾', n: '验牌 · 查账', d: '账术 +，找出账本里的异常', fn: actAudit },
+      spy: { i: '🕵️', n: '派侦探', d: `${spyCost()} 万 · 人手 ${S.spies.length}/${spySlots()}`, fn: actSpy },
+      talk: { i: '🫖', n: '谈心', d: '好感 +，口才 / 人脉 +', fn: actTalk },
+      shrine: { i: '🕯️', n: '祠堂上香', d: '威望 +3', fn: actShrine },
+      feast: { i: '🍗', n: '宴请全家', d: '8 万 · 全家好感 +，怨气 −', fn: actFeast },
+      favor: { i: '🤝', n: '托关系', d: '12 万 · 直接拿一张把柄卡', fn: actFavor, req: { stat: 'net' } },
+      patrol: { i: '🏪', n: '巡店盘货', d: '资金 +（看账术），心情 −3', fn: actPatrol },
+      auditx: { i: '🚨', n: '突击审计', d: '追回资金，美琴不高兴 · 每章 3 次', fn: actAuditX, req: { stat: 'calc' } },
+      live: { i: '📱', n: '开直播', d: '私房钱 +（看口才），可能翻车', fn: actLive, req: { stat: 'talk' } },
+      shop: { i: '🧋', n: '逛街', d: '3 万 · 心情 +10，爱你老己', fn: actShop },
+      school: S.chapter >= 2 ? { i: '🎓', n: '上学', d: '心情 +8，学识 +6', fn: actSchool } : { i: '🎓', n: '上学', d: '第二章开放', lockText: '第二章开放', fn: () => toast('第二章开放：海城大学 × 糖糖 × 陆砚') },
+      mahjong: { i: '🀄', n: '茶楼打牌', d: '5 万入场 · 人脉 +，能听到八卦', fn: actMahjong },
+      drama: { i: '📺', n: '刷短剧', d: '口才 +5，心情 +4', fn: actDrama },
+      nightread: { i: '🕯️', n: '夜读账本', d: '账术 +6，学识 +2，心情 −6', fn: actNightRead },
+      rest: { i: '😴', n: '睡个懒觉', d: '心情 +15', fn: actRest },
+      lecture: { i: '🎙️', n: '开讲座', d: '威望 +，私房钱 +', fn: actLecture, req: { stat: 'learn', chapter: 2 } },
+    };
+  }
+  function actLock(a) {
+    if (a.lockText) return a.lockText;
+    if (!a.req) return null;
+    if (a.req.chapter && S.chapter < a.req.chapter) return `第${a.req.chapter === 2 ? '二' : a.req.chapter}章开放`;
+    const st = D.STATS[a.req.stat];
+    if (S.stats[a.req.stat] < st.unlock.at) return `${st.name} ${st.unlock.at} 解锁（现在 ${S.stats[a.req.stat]}）`;
+    return null;
+  }
   function viewHome(v) {
-    const actions = [
-      { k: 'audit', i: '🧾', n: '验牌 · 查账', d: '找出账本里的异常', cost: 1, fn: actAudit },
-      { k: 'spy', i: '🕵️', n: '派侦探', d: '5 万 · 家宴前交回把柄', cost: 1, fn: actSpy },
-      { k: 'talk', i: '🫖', n: '谈心', d: '好感 +，可能触发支线', cost: 1, fn: actTalk },
-      { k: 'shrine', i: '🕯️', n: '祠堂上香', d: '威望 +3', cost: 1, fn: actShrine },
-      { k: 'shop', i: '🧋', n: '逛街', d: '3 万 · 心情 +，爱你老己', cost: 1, fn: actShop },
-      S.chapter >= 2
-        ? { k: 'school', i: '🎓', n: '上学', d: '心情 +8，为自己活一回', cost: 1, fn: actSchool }
-        : { k: 'school', i: '🎓', n: '上学', d: '第二章开放', cost: 1, locked: true, fn: () => toast('第二章开放：海城大学 × 糖糖 × 陆砚') },
-    ];
     const top = el('div', { class: 'home-top' },
       el('div', { class: 'home-hint' }, '📜 ', WEEK_HINTS[S.week] || ''),
       el('div', { class: 'house' }, ...KIDS.map((k) => el('div', { class: 'house-kid' + (ch(k).state === '已理顺' ? ' ok' : '') }, avatar(k, 'sm'), el('span', null, D.CHARS[k].short)))));
     setBg(top, 'bg_house');
     v.append(top);
-    const grid = el('div', { class: 'act-grid' });
-    actions.forEach((a) => grid.append(el('button', {
-      class: 'act' + (a.locked ? ' locked' : ''), 'data-bot': a.locked ? null : 'act', 'data-act': a.k,
-      disabled: !a.locked && S.ap < a.cost ? true : null,
-      onclick: () => (a.locked ? a.fn() : doAction(a)),
-    }, el('span', { class: 'act-i' }, a.locked ? '🔒' : a.i), el('b', null, a.n), el('small', null, a.d))));
-    v.append(grid);
+    v.append(el('button', { class: 'stat-strip', onclick: () => { tab = 'tree'; render(); } },
+      ...Object.keys(D.STATS).map((k) => el('span', { class: 'ss' }, el('em', null, D.STATS[k].icon + ' ' + D.STATS[k].name), el('i', { class: 'meter' }, el('i', { style: `width:${S.stats[k]}%` })), el('b', null, S.stats[k])))));
+    const defs = actDefs();
+    ACT_GROUPS.forEach(([gname, keys]) => {
+      v.append(el('h4', { class: 'act-group' }, gname));
+      const grid = el('div', { class: 'act-grid' });
+      keys.forEach((k) => {
+        const a = { ...defs[k], k, cost: 1 };
+        const lock = actLock(a);
+        grid.append(el('button', {
+          class: 'act' + (lock ? ' locked' : ''), 'data-bot': lock ? null : 'act', 'data-act': k,
+          disabled: !lock && S.ap < a.cost ? true : null,
+          onclick: () => (lock ? (a.lockText ? a.fn() : toast('🔒 ' + lock)) : doAction(a)),
+        }, el('span', { class: 'act-i' }, lock ? '🔒' : a.i), el('b', null, a.n), el('small', null, lock || a.d)));
+      });
+      v.append(grid);
+    });
     if (S.cards.length) v.append(el('div', { class: 'my-cards' }, el('h4', null, '🃏 我的把柄卡'), ...S.cards.map((c) => el('div', { class: 'pcard static' }, D.CARDS[c].icon + ' ' + D.CARDS[c].name, el('small', null, D.CARDS[c].desc)))));
-    if (S.spies.length) v.append(el('div', { class: 'spy-note' }, '🕵️ 侦探在跟踪：', S.spies.map((x) => D.CHARS[x].short).join('、'), '（家宴前交回）'));
+    if (S.spies.length) v.append(el('div', { class: 'spy-note' }, '🕵️ 侦探在跟踪：', S.spies.map((x) => D.CHARS[x].short).join('、'), `（人手 ${S.spies.length}/${spySlots()}，家宴前交回）`));
     v.append(el('button', { class: 'btn primary big dinner', 'data-bot': 'dinner', onclick: goDinner }, S.week === chEnd() ? (S.chapter === 2 ? '💍 订婚宴 · Boss 战' : '🍲 家宴 · Boss 战') : '🍲 去家宴（结束本周）', S.ap > 0 ? el('small', null, `还剩 ${S.ap} 点精力`) : null));
   }
   async function doAction(a) {
@@ -2290,6 +2584,7 @@ window.DATA = (function () {
     S.cash -= 3;
     S.mood = clamp(S.mood + 10, 0, 100);
     S.weekFlags.selfCare = true;
+    gainStat('net', 1);
     if (!S.flags.shopped) await playStory('shopping');
     else { await playLines([[null, rand(['你给自己买了一件卫衣。上面印着「别惹我，我有算盘」。', '你在商场抓了一次娃娃，没抓到，又抓了一次。', '你试了一支口红。柜姐说：「妹妹皮肤真好。」'])]]); }
     toast('心情 +10');
@@ -2303,6 +2598,7 @@ window.DATA = (function () {
     await playLines([[k, c.talk[t % c.talk.length]]]);
     ch(k).talks++;
     addFav(k, 8);
+    gainStat('talk', 2); gainStat('net', 2);
     if (ch(k).talks >= 2 && !ch(k).secret && !c.secret.startsWith('？')) {
       ch(k).secret = true;
       await playLines([[null, `你发现了${c.short}的秘密：${c.secret}`]]);
@@ -2310,15 +2606,122 @@ window.DATA = (function () {
     toast(`${c.short}好感 +8`);
   }
   async function actSpy() {
-    if (S.cash < 5) { toast('私房钱不够了'); return false; }
+    if (S.spies.length >= spySlots()) { toast(`侦探人手不够（${S.spies.length}/${spySlots()}）。人脉每 35 点多一个人手`); return false; }
+    if (S.cash < spyCost()) { toast('私房钱不够了'); return false; }
     const canSpy = (k) => !S.spies.includes(k) && !S.cards.includes(D.SPY_RESULT[k]) && !S.used.includes(D.SPY_RESULT[k]);
     const pool = [...(S.flags.kvKnown ? ['kv'] : []), ...KIDS].filter(canSpy);
     if (!pool.length) { toast('侦探说：能查的，都查完了'); return false; }
     const k = await pickChar('🕵️ 跟踪谁？', null, (k) => '可能获得：' + (D.CARDS[D.SPY_RESULT[k]].name), pool);
     if (!k) return false;
-    S.cash -= 5;
+    S.cash -= spyCost();
     S.spies.push(k);
+    gainStat('net', 2);
     toast(`侦探出发了，家宴前回报`);
+  }
+  // ---------- 新行动 ----------
+  const T = () => D.ACTION_TEXT;
+  async function actFeast() {
+    if (S.cash < 8) { toast('私房钱不够了'); return false; }
+    S.cash -= 8;
+    KIDS.forEach((k) => { addFav(k, 4); addGrudge(k, -4); });
+    S.prestige = clamp(S.prestige + 1, 0, 100);
+    gainStat('net', 2);
+    await playLines([[null, rand(T().feast)]]);
+    toast('全家好感 +4，怨气 −4');
+  }
+  async function actFavor() {
+    if (S.cash < 12) { toast('私房钱不够了（要 12 万）'); return false; }
+    const can = (k) => !S.cards.includes(D.SPY_RESULT[k]) && !S.used.includes(D.SPY_RESULT[k]) && !S.spies.includes(k);
+    const pool = [...(S.flags.kvKnown ? ['kv'] : []), ...KIDS].filter(can);
+    if (!pool.length) { toast('该打听的，都打听到了'); return false; }
+    const k = await pickChar('🤝 托谁的关系，查谁？', null, (k) => '马上拿到：' + D.CARDS[D.SPY_RESULT[k]].name, pool);
+    if (!k) return false;
+    S.cash -= 12;
+    gainStat('net', 1);
+    await playLines([[null, `你给茶楼的老朋友打了个电话。半小时后，消息就来了。`]]);
+    gainCard(D.SPY_RESULT[k]);
+  }
+  async function actPatrol() {
+    const v = Math.round((0.04 + S.stats.calc * 0.0025) * 100) / 100;
+    S.fund += v;
+    S.mood = clamp(S.mood - 3, 0, 100);
+    gainStat('calc', 2);
+    await playLines([[null, rand(T().patrol)]]);
+    toast(`集团资金 +${v} 亿，心情 −3`);
+  }
+  async function actAuditX() {
+    const key = 'ax' + S.chapter;
+    if ((S.flags[key] || 0) >= 3) { toast('这一章已经突击审计过 3 次了，再查就要出乱子'); return false; }
+    S.flags[key] = (S.flags[key] || 0) + 1;
+    const v = Math.round((0.1 + S.stats.calc * 0.003) * 100) / 100;
+    S.fund += v;
+    S.prestige = clamp(S.prestige + 2, 0, 100);
+    addGrudge('mq', 6); addFav('mq', -4);
+    gainStat('calc', 2);
+    await playLines([[null, rand(T().auditx)]]);
+    toast(`追回资金 +${v} 亿；美琴怨气 +6`);
+  }
+  async function actLive() {
+    if (Math.random() < 0.15) {
+      S.prestige = clamp(S.prestige - 4, 0, 100);
+      S.cash += 2;
+      await playLines([[null, T().live_fail]]);
+      toast('直播翻车：威望 −4');
+      return;
+    }
+    const n = 6 + Math.floor(S.stats.talk / 5) + Math.floor(Math.random() * 7);
+    S.cash += n;
+    S.prestige = clamp(S.prestige + 1, 0, 100);
+    gainStat('talk', 2);
+    await playLines([[null, rand(T().live)]]);
+    toast(`私房钱 +${n} 万`);
+  }
+  async function actMahjong() {
+    if (S.cash < 5) { toast('私房钱不够入场（要 5 万）'); return false; }
+    S.cash -= 5;
+    S.mood = clamp(S.mood + 6, 0, 100);
+    S.weekFlags.selfCare = true;
+    gainStat('net', 4);
+    const win = Math.random() < 0.45 + S.stats.net / 250;
+    const lines = [];
+    if (win) { const n = 6 + Math.floor(Math.random() * 10); S.cash += n; lines.push([null, rand(T().mahjong_win) + `（赢了 ${n} 万）`]); }
+    else lines.push([null, rand(T().mahjong_lose) + '（入场的 5 万打了水漂）']);
+    const hid = KIDS.filter((k) => !ch(k).secret && !D.CHARS[k].secret.startsWith('？'));
+    if (hid.length && Math.random() < 0.4) {
+      const k = rand(hid);
+      ch(k).secret = true;
+      lines.push([null, T().mahjong_gossip + `「${D.CHARS[k].short}啊……${D.CHARS[k].secret}」`]);
+    }
+    await playLines(lines);
+    toast('人脉 +4，心情 +6');
+  }
+  async function actDrama() {
+    S.mood = clamp(S.mood + 4, 0, 100);
+    S.weekFlags.selfCare = true;
+    gainStat('talk', 5);
+    await playLines([[null, rand(T().drama)]]);
+    toast('口才 +5，心情 +4');
+  }
+  async function actNightRead() {
+    S.mood = clamp(S.mood - 6, 0, 100);
+    gainStat('calc', 6); gainStat('learn', 2);
+    await playLines([[null, rand(T().nightread)]]);
+    toast('账术 +6，学识 +2，心情 −6');
+  }
+  async function actRest() {
+    S.mood = clamp(S.mood + 15, 0, 100);
+    S.weekFlags.selfCare = true;
+    await playLines([[null, rand(T().rest)]]);
+    toast('心情 +15');
+  }
+  async function actLecture() {
+    S.prestige = clamp(S.prestige + 4, 0, 100);
+    S.cash += 6;
+    gainStat('learn', 2); gainStat('talk', 2);
+    const lines = [[null, rand(T().lecture)]];
+    if (!S.flags.firstLecture) { S.flags.firstLecture = true; S.red++; lines.push([null, '你站在讲台上的时候想：十八岁那年没念成的书，原来可以这样念回来。红珠 +1。']); }
+    await playLines(lines);
+    toast('威望 +4，私房钱 +6 万');
   }
   // 上学：按顺序触发校园事件，条件不满足的先跳过；都触发过就随机一段日常
   const SCHOOL_SEQ = [
@@ -2338,6 +2741,7 @@ window.DATA = (function () {
   async function actSchool() {
     S.mood = clamp(S.mood + 8, 0, 100);
     S.weekFlags.selfCare = true;
+    gainStat('learn', 6);
     const done = S.flags.school;
     const next = SCHOOL_SEQ.find((e) => !done[e.id] && (!e.minWeek || S.week >= e.minWeek) && (!e.need || e.need()));
     if (next) { done[next.id] = true; await playStory(next.id); }
@@ -2350,6 +2754,7 @@ window.DATA = (function () {
     const id = avail[0];
     const res = await ledgerGame(id);
     S.ledgersDone[id] = true;
+    gainStat('calc', res ? 6 : 3);
     if (res) {
       const r = D.LEDGERS[id].reward;
       if (r.card) { S.cards.push(r.card); toast(`获得把柄卡「${D.CARDS[r.card].name}」`); }
@@ -2359,19 +2764,20 @@ window.DATA = (function () {
   function ledgerGame(id) {
     return new Promise((res) => {
       const lg = D.LEDGERS[id];
-      let time = 30, found = new Set(), hintUsed = false, over = false;
+      let time = 30 + Math.floor(S.stats.calc / 4), found = new Set(), hints = S.stats.calc >= 60 ? 2 : 1, over = false;
       const M = el('div', { class: 'layer ledger' });
       const timer = el('div', { class: 'lg-timer' });
       const rows = el('div', { class: 'lg-rows' });
       const msg = el('div', { class: 'lg-msg' }, '点出 2 处可疑的账目。点错扣 3 秒。');
       const hintBtn = el('button', { class: 'btn', onclick: () => {
-        if (hintUsed) return;
-        hintUsed = true;
-        const i = lg.bad.find((x) => !found.has(x));
+        const i = lg.bad.find((x) => !found.has(x) && !rows.children[x].classList.contains('hinted'));
+        if (!hints || i == null) return;
+        hints--;
         rows.children[i].classList.add('hinted');
-        hintBtn.disabled = true;
+        hintBtn.disabled = !hints;
+        hintBtn.textContent = `🧮 老算盘提示（${hints} 次）`;
         msg.textContent = '🧮 老算盘「哒」地响了一声。';
-      } }, '🧮 老算盘提示（1 次）');
+      } }, `🧮 老算盘提示（${hints} 次）`);
       lg.rows.forEach((r, i) => rows.append(el('button', { class: 'lg-row', 'data-bad': lg.bad.includes(i) ? '1' : null, 'data-bot': 'lg', onclick: (e) => tap(i, e.currentTarget) },
         el('span', null, r[0]), el('span', null, r[1], el('small', null, r[2])), el('b', null, r[3]))));
       M.append(el('div', { class: 'card lg-card' }, el('h3', null, '🧾 我要验牌'), el('div', { class: 'lg-sub' }, lg.title), timer, rows, msg, hintBtn));
@@ -2505,11 +2911,75 @@ window.DATA = (function () {
     });
     if (!final && S.week === 3 && !S.flags.kitchen) await playStory('kitchen');
     if (!final && S.chapter >= 2 && S.biz.tech.lead === 'qy' && ch('qy').state !== '已理顺') await playStory('qy_report');
+    if (!final) await maybeRandomEvent();
+    render();
+  }
+  // 周结算后有一定概率蹦出一个随机事件（每局每个事件最多一次）
+  function evEligible(e) {
+    const c = e.cond || {};
+    if (S.seenEv.includes(e.id)) return false;
+    if (c.minChapter && S.chapter < c.minChapter) return false;
+    if (c.maxChapter && S.chapter > c.maxChapter) return false;
+    if (c.flag && !S.flags[c.flag] && !(S.flags.school || {})[c.flag]) return false;
+    if (c.notFlag && S.flags[c.notFlag]) return false;
+    return true;
+  }
+  async function maybeRandomEvent() {
+    if (S.week + 1 >= chEnd() + 1) return;
+    if (Math.random() > 0.55) return;
+    const pool = D.RANDOM_EVENTS.filter(evEligible);
+    if (!pool.length) return;
+    await playEvent(rand(pool));
+  }
+  async function playEvent(ev) {
+    S.seenEv.push(ev.id);
+    if (vnDepth === 0) tnPor = 'tn';
+    vnDepth++;
+    try {
+      vnLoc = ev.loc || ev.title; vnBg = ev.bg || null;
+      await titleCard('🎲 ' + ev.title);
+      if (vnLayer) { setBg(vnLayer, vnBg); setStage(null); }
+      for (const [who, t] of ev.lines) await (who === null ? say(null, t, 'narr') : who === 'inner' ? say(null, t, 'inner') : say(who, t));
+      const opts = ev.choice.map((o) => ({ t: o.t, fx: 'ev_' + ev.id, need: o.need ? () => needOk(o.need) : null, why: o.need ? needText(o.need) : null }));
+      const o = ev.choice[await choose(opts)];
+      const msg = applyFx(o.fx || {});
+      if (o.res) await say(null, o.res, 'narr');
+      if (msg.length) await say(null, '【结果】' + msg.join('，'), 'narr');
+    } finally {
+      vnDepth--;
+      if (vnDepth === 0) closeVN();
+    }
+    save();
     render();
   }
 
   // ---------- 结束 ----------
+  // 结局称号：本章主称号 + 跨存档收藏
+  const TITLE_KEY = 'tt_titles';
+  const titleBook = () => { try { return JSON.parse(localStorage.getItem(TITLE_KEY) || '[]'); } catch (e) { return []; } };
+  function awardTitles() {
+    const n = KIDS.filter((k) => ch(k).state === '已理顺').length;
+    let got = D.TITLES.filter((t) => t.cond(S, n)).map((t) => t.id);
+    if (got.length > 1) got = got.filter((id) => id !== 'lazy');
+    S.titles[S.chapter] = got;
+    const book = new Set(titleBook());
+    got.forEach((id) => book.add(id));
+    try { localStorage.setItem(TITLE_KEY, JSON.stringify([...book])); } catch (e) { /* 存储被禁用 */ }
+  }
+  function titlesBlock() {
+    const got = (S.titles && S.titles[S.chapter]) || [];
+    if (!got.length) return null;
+    const main = D.TITLES.find((t) => t.id === got[0]);
+    const book = titleBook();
+    return el('div', { class: 'title-box' },
+      el('div', { class: 'tb-label' }, '本章称号'),
+      el('div', { class: 'tb-main' }, '「' + main.name + '」'),
+      el('p', null, main.desc),
+      got.length > 1 ? el('div', { class: 'tb-more' }, '同时达成：', got.slice(1).map((id) => D.TITLES.find((t) => t.id === id).name).join('、')) : null,
+      el('div', { class: 'tb-book' }, `🏅 称号图鉴 ${book.length} / ${D.TITLES.length}（换个玩法，解锁不同结局）`));
+  }
   function showEnd() {
+    if (S.phase !== 'end' || !(S.titles && S.titles[S.chapter])) awardTitles();
     S.phase = 'end';
     tab = 'home';
     render();
@@ -2538,6 +3008,7 @@ window.DATA = (function () {
         el('div', null, el('b', null, `${S.gold} / ${S.red}`), el('small', null, '金珠 / 红珠')),
         el('div', null, el('b', null, `${S.scenes.length} / ${Object.keys(D.SCENES).length}`), el('small', null, '名场面'))),
       el('p', null, '已理顺：', settled.length ? settled.join('、') : '还没有'),
+      titlesBlock(),
       el('div', { class: 'next-ch' }, el('h4', null, '第二章预告 · 家族群炸了'),
         el('p', null, '太奶奶入学海城大学，和曾孙女糖糖成了同学。糖糖要嫁给说唱歌手，全家炸锅——可真正的骗子，是另一个人。码头边，一个和初恋长得一模一样的年轻人，回头看了她一眼。')),
       el('div', { class: 'row' },
@@ -2557,7 +3028,7 @@ window.DATA = (function () {
         el('div', null, el('b', null, `${S.gold} / ${S.red}`), el('small', null, '金珠 / 红珠')),
         el('div', null, el('b', null, `${S.scenes.length} / ${Object.keys(D.SCENES).length}`), el('small', null, '名场面'))),
       el('p', null, '已理顺：', settled.length ? settled.join('、') : '还没有'),
-      el('p', { class: 'muted' }, S.red >= S.gold ? '🧮 红珠不少于金珠——这一章，你也为自己活了。' : '🧮 金珠比红珠多。家理得不错，可你自己呢？'),
+      titlesBlock(),
       el('div', { class: 'next-ch' }, el('h4', null, '第三章预告 · 股东大会（开发中）'),
         el('p', null, '顾氏持股 15%，美琴投了赞成票。股东大会上，每一个子孙手里的票，都要算清楚。' + (S.flags.dock ? '码头边，陆砚终于翻开了爷爷的日记。第一页写着：1944 年 6 月 3 日。对不起。' : '海城大学里，有个建筑系的年轻人，一直在找一张老照片里的姑娘。'))),
       el('div', { class: 'row' },
@@ -2577,6 +3048,17 @@ window.DATA = (function () {
   }
   function viewTree(v) {
     v.append(el('div', { class: 'page-h' }, '🌳 族谱'));
+    const book = titleBook();
+    v.append(el('div', { class: 'tree-card me-card' }, avatar('tn'),
+      el('div', { class: 'tc-body' },
+        el('div', { class: 'tc-h' }, el('b', null, '姜照雪'), el('small', null, ' 100 岁（身体 18 岁）· 家主')),
+        ...Object.keys(D.STATS).map((k) => {
+          const st = D.STATS[k], val = S.stats[k], open = val >= st.unlock.at;
+          return el('div', { class: 'stat-row' },
+            el('div', { class: 'sr-h' }, el('b', null, st.icon + ' ' + st.name), el('span', { class: 'meter' }, el('i', { style: `width:${val}%` })), el('b', null, val)),
+            el('small', null, st.effect, ' · ', open ? `✅ 已解锁「${st.unlock.name}」` : `🔒 ${st.unlock.at} 解锁「${st.unlock.name}」`));
+        }),
+        el('small', { class: 'tb-book' }, `🏅 称号图鉴 ${book.length} / ${D.TITLES.length}：`, book.length ? book.map((id) => (D.TITLES.find((t) => t.id === id) || {}).name).join('、') : '还没有，打完一章就有'))));
     [['子辈（辈分差 1 代）', ['sy', 'mq']], ['孙辈（辈分差 2 代）', ['qh', 'qy', 'qm', 'wzh']], ['曾孙辈（辈分差 3 代）', ['zx', 'tt']]].forEach(([g, ks]) => {
       v.append(el('h4', { class: 'gen' }, g));
       ks.forEach((k) => {
