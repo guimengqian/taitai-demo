@@ -1983,7 +1983,6 @@ window.DATA = (function () {
   }
   async function say(who, text, kind) {
     const L = ensureVN();
-    ttsSpeak(text);
     const box = $('.vn-box', L);
     if (kind === 'inner') setStage('tn'); else if (kind !== 'narr') setStage(who); else setStage();
     box.className = 'vn-box' + (kind ? ' ' + kind : '');
@@ -3133,13 +3132,11 @@ window.DATA = (function () {
   }
   function closeAllLayers() { $('#overlay').innerHTML = ''; vnLayer = null; vnDepth = 0; }
 
-  // ---------- 音乐与语音 ----------
+  // ---------- 背景音乐 ----------
   // BGM：「Quirky Funky」作者 StudioKolomna（欢快诙谐卡通喜剧向）
   // 来源：Pixabay（https://pixabay.com/music/comedy-quirky-funky-632658/），
   // Pixabay Content License：免费、可商用、无需署名。已压缩为 96kbps 单声道 m4a（约 1.1MB）。
   let bgmOn = localStorage.getItem('tt_bgm') !== '0';
-  let ttsOn = localStorage.getItem('tt_tts') !== '0';
-  let ttsVoice = null, ttsBroken = !('speechSynthesis' in window);
   let bgm = null, bgmFailed = false, hintEl = null;
   function playBgm() {
     if (!bgmOn) return;
@@ -3179,48 +3176,22 @@ window.DATA = (function () {
     synthNext = synthAC.currentTime + 0.15;
     synthTimer = setInterval(synthTick, 200);
   }
-  function pickVoice() {
-    if (ttsBroken || !('speechSynthesis' in window)) { ttsBroken = true; return; }
-    const vs = speechSynthesis.getVoices() || [];
-    if (!vs.length) return; // 音色列表还没就绪，等 voiceschanged
-    const zh = vs.find((v) => /^zh/i.test(v.lang) && /female|女|xiao|ting|mei|ya|yu/i.test(v.name)) || vs.find((v) => /^zh/i.test(v.lang));
-    if (zh) ttsVoice = zh;
-    else ttsBroken = true; // 没有中文音色，降级关闭
-    updSndBar();
-  }
-  function ttsSpeak(text) {
-    if (!ttsOn || ttsBroken) return;
-    if (!ttsVoice) pickVoice();
-    if (!ttsVoice) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' '));
-      if (ttsVoice) u.voice = ttsVoice;
-      u.lang = ttsVoice ? ttsVoice.lang : 'zh-CN';
-      u.rate = 1; u.pitch = 1.05; u.volume = 0.9;
-      speechSynthesis.speak(u);
-    } catch (e) { ttsBroken = true; }
-  }
-  let barEl = null, bB = null, bV = null;
+  let barEl = null, bB = null;
   function updSndBar() {
     if (!bB) return;
     bB.textContent = bgmOn ? '🔊' : '🔇';
     bB.classList.toggle('off', !bgmOn);
-    bV.textContent = ttsBroken ? '🚫' : (ttsOn ? '🗣️' : '🤫');
-    bV.classList.toggle('off', !ttsOn || ttsBroken);
   }
   function buildSndBar() {
     barEl = el('div', { id: 'sndbar' });
     bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !bgmOn; localStorage.setItem('tt_bgm', bgmOn ? '1' : '0'); if (bgmOn) playBgm(); else { if (bgm) bgm.pause(); if (synthAC) synthAC.suspend(); } updSndBar(); } }, bgmOn ? '🔊' : '🔇');
-    bV = el('button', { onclick: (e) => { e.stopPropagation(); if (ttsBroken) { toast('这个浏览器没有中文语音，语音已关闭'); return; } ttsOn = !ttsOn; localStorage.setItem('tt_tts', ttsOn ? '1' : '0'); if (!ttsOn) speechSynthesis.cancel(); updSndBar(); } }, ttsOn ? '🗣️' : '🤫');
-    barEl.append(bB, bV);
+    barEl.append(bB);
     $('#app').append(barEl);
     updSndBar();
   }
   buildSndBar();
   document.addEventListener('pointerdown', function firstSound() {
     playBgm();
-    if (ttsOn && !ttsVoice && !ttsBroken) pickVoice();
   }, { capture: true });
   // 进页 4 秒还没声音：给一条可点击提示，点一下强制开声（含静音偏好被误存的情况）
   setTimeout(() => { if (bgmOn !== null && (!bgm || bgm.paused) && !bgmFailed && !document.hidden) {
@@ -3228,7 +3199,6 @@ window.DATA = (function () {
     $('#app').append(hintEl);
   } }, 4000);
   setInterval(() => { if (bgm && !bgm.paused && hintEl) { hintEl.remove(); hintEl = null; } }, 1000);
-  if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
   document.addEventListener('visibilitychange', () => { if (!bgm) return; if (document.hidden) bgm.pause(); else if (bgmOn) bgm.play().catch(() => {}); });
 
   window.addEventListener('error', (e) => { (window.__errors = window.__errors || []).push(String(e.message)); });
