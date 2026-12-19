@@ -1974,10 +1974,13 @@ window.DATA = (function () {
     return '需要：' + t.join('、');
   }
   const chEnd = () => D.CHAPTERS[S.chapter].end;
+  function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function storageSet(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  function storageRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* 本地存储不可用 */ } }
   function save(key = SAVE_AUTO) {
-    if (!S) return;
+    if (!S) return false;
     S.savedAt = Date.now();
-    try { localStorage.setItem(key, JSON.stringify(S)); } catch (e) { /* 存储满或被禁用 */ }
+    return storageSet(key, JSON.stringify(S));
   }
   function load(key = SAVE_AUTO) {
     try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -3141,7 +3144,7 @@ window.DATA = (function () {
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => { tab = 'scenes'; render(); } }, '🎬 名场面册'),
         el('button', { class: 'btn primary', 'data-bot': 'next-ch', onclick: () => startChapter(2) }, '▶ 进入第二章')),
-      el('button', { class: 'btn ghost', 'data-bot': 'restart', onclick: () => { localStorage.removeItem(SAVE_AUTO); startNew(); } }, '从头再玩一次')));
+      el('button', { class: 'btn ghost', 'data-bot': 'restart', onclick: () => { storageRemove(SAVE_AUTO); startNew(); } }, '从头再玩一次')));
   }
   function viewEnd2(v) {
     const settled = KIDS.filter((k) => ch(k).state === '已理顺').map((k) => D.CHARS[k].short);
@@ -3160,7 +3163,7 @@ window.DATA = (function () {
         el('p', null, '顾氏持股 15%，美琴投了赞成票。股东大会上，每一个子孙手里的票，都要算清楚。' + (S.flags.dock ? '码头边，陆砚终于翻开了爷爷的日记。第一页写着：1944 年 6 月 3 日。对不起。' : '海城大学里，有个建筑系的年轻人，一直在找一张老照片里的姑娘。'))),
       el('div', { class: 'row' },
         el('button', { class: 'btn', onclick: () => { tab = 'scenes'; render(); } }, '🎬 名场面册'),
-        el('button', { class: 'btn primary', 'data-bot': 'restart', onclick: () => { localStorage.removeItem(SAVE_AUTO); startNew(); } }, '再玩一次'))));
+        el('button', { class: 'btn primary', 'data-bot': 'restart', onclick: () => { storageRemove(SAVE_AUTO); startNew(); } }, '再玩一次'))));
   }
 
   // ---------- 其他页面 ----------
@@ -3247,7 +3250,7 @@ window.DATA = (function () {
       const s = load(SAVE_SLOT(i));
       slots.append(el('div', { class: 'slot' },
         el('span', null, `存档 ${i}：`, s ? `第 ${s.week} 周 · ${new Date(s.savedAt).toLocaleString('zh-CN', { hour12: false })}` : '空'),
-        el('button', { class: 'btn sm', onclick: () => { if (S.phase !== 'action') { toast('只能在行动阶段存档'); return; } save(SAVE_SLOT(i)); M.remove(); toast('已存档'); } }, '存'),
+        el('button', { class: 'btn sm', onclick: () => { if (S.phase !== 'action') { toast('只能在行动阶段存档'); return; } if (!save(SAVE_SLOT(i))) { toast('存档失败：本地存储不可用或空间不足'); return; } M.remove(); toast('已存档'); } }, '存'),
         s ? el('button', { class: 'btn sm', onclick: () => { M.remove(); closeAllLayers(); resume(s); } }, '读') : null));
     });
     M.append(el('div', { class: 'card' }, el('h3', null, '⚙️ 存档'),
@@ -3264,18 +3267,31 @@ window.DATA = (function () {
   // BGM：「Quirky Funky」作者 StudioKolomna（欢快诙谐卡通喜剧向）
   // 来源：Pixabay（https://pixabay.com/music/comedy-quirky-funky-632658/），
   // Pixabay Content License：免费、可商用、无需署名。已压缩为 96kbps 单声道 m4a（约 1.1MB）。
-  let bgmOn = localStorage.getItem('tt_bgm') !== '0';
-  let bgm = null, bgmFailed = false, hintEl = null;
+  let bgmOn = storageGet('tt_bgm') !== '0';
+  let bgm = null, bgmFailed = false, hintEl = null, bgmSource = 0;
+  const bgmSources = new Audio().canPlayType('audio/mp4') ? ['art/bgm.m4a', 'art/bgm.mp3'] : ['art/bgm.mp3', 'art/bgm.m4a'];
+  function soundPlaying() {
+    return bgmOn && (!!bgm && !bgm.paused && bgm.readyState >= 2 || bgmFailed && synthAC?.state === 'running');
+  }
+  function audioFailure(audio, error) {
+    if (audio !== bgm) return;
+    if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') { updSndBar(); return; }
+    audio.pause(); bgm = null;
+    if (++bgmSource >= bgmSources.length) bgmFailed = true;
+    playBgm(); updSndBar();
+  }
   function playBgm() {
-    if (!bgmOn) return;
+    if (!bgmOn || window.TaitaiPlatform?.paused || document.hidden) return;
     if (bgmFailed) { startSynth(); return; }
     if (!bgm) {
       try {
-        bgm = new Audio('art/bgm.m4a'); bgm.loop = true; bgm.volume = 0.28; bgm.preload = 'auto';
-        bgm.addEventListener('error', () => { bgmFailed = true; try { bgm.pause(); } catch (e) {} bgm = null; if (bgmOn) { startSynth(); updSndBar(); } });
-      } catch (e) { bgmFailed = true; return; }
+        const audio = bgm = new Audio(bgmSources[bgmSource]); audio.loop = true; audio.volume = 0.28; audio.preload = 'auto';
+        audio.addEventListener('error', () => audioFailure(audio, audio.error));
+        for (const event of ['playing', 'pause', 'waiting', 'canplay']) audio.addEventListener(event, updSndBar);
+      } catch (e) { bgmFailed = true; startSynth(); return; }
     }
-    bgm.play().catch(() => {});
+    const audio = bgm;
+    audio.play().then(updSndBar, error => audioFailure(audio, error));
   }
   // m4a 放不出时的兜底：WebAudio 合成小曲（音量同样很轻）
   let synthAC = null, synthGain = null, synthTimer = null, synthNext = 0, synthStep = 0;
@@ -3289,7 +3305,8 @@ window.DATA = (function () {
     o.connect(g); g.connect(synthGain); o.start(t); o.stop(t + dur + 0.05);
   }
   function synthTick() {
-    if (!synthAC || synthAC.state !== 'running' || !bgmOn) return;
+    if (!synthAC || synthAC.state !== 'running' || !bgmOn || window.TaitaiPlatform?.paused || document.hidden) return;
+    if (synthNext < synthAC.currentTime) synthNext = synthAC.currentTime + 0.05;
     const beat = 0.42;
     while (synthNext < synthAC.currentTime + 0.5) {
       synthPluck(synthNext, SYNTH_MELODY[synthStep % SYNTH_MELODY.length], 0.55, 0.5);
@@ -3298,38 +3315,63 @@ window.DATA = (function () {
     }
   }
   function startSynth() {
-    if (synthAC) { if (synthAC.state === 'suspended') synthAC.resume(); return; }
-    try { synthAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    synthGain = synthAC.createGain(); synthGain.gain.value = 0.055; synthGain.connect(synthAC.destination);
-    synthNext = synthAC.currentTime + 0.15;
-    synthTimer = setInterval(synthTick, 200);
+    if (!bgmOn || window.TaitaiPlatform?.paused || document.hidden) return;
+    if (!synthAC) {
+      try { synthAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { updSndBar(); return; }
+      synthGain = synthAC.createGain(); synthGain.gain.value = 0.08; synthGain.connect(synthAC.destination);
+      synthAC.addEventListener('statechange', updSndBar);
+      synthTimer = setInterval(synthTick, 200);
+    }
+    synthNext = synthAC.currentTime + 0.05;
+    synthAC.resume().then(() => { synthTick(); updSndBar(); }, updSndBar);
   }
   let barEl = null, bB = null;
   function updSndBar() {
     if (!bB) return;
-    bB.textContent = bgmOn ? '🔊' : '🔇';
-    bB.setAttribute('aria-label', bgmOn ? '关闭背景音乐' : '开启背景音乐');
-    bB.setAttribute('aria-pressed', String(!!bgmOn));
-    bB.classList.toggle('off', !bgmOn);
+    const playing = soundPlaying();
+    bB.textContent = playing ? '🔊' : '🔇';
+    bB.setAttribute('aria-label', playing ? '关闭背景音乐' : '开启背景音乐');
+    bB.title = playing ? '关闭背景音乐' : '点击开启背景音乐';
+    bB.setAttribute('aria-pressed', String(playing));
+    bB.classList.toggle('off', !playing);
+    if ((playing || !bgmOn) && hintEl) { hintEl.remove(); hintEl = null; }
   }
   function buildSndBar() {
     barEl = el('div', { id: 'sndbar' });
-    bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !bgmOn; localStorage.setItem('tt_bgm', bgmOn ? '1' : '0'); if (bgmOn) playBgm(); else { if (bgm) bgm.pause(); if (synthAC) synthAC.suspend(); } updSndBar(); } }, bgmOn ? '🔊' : '🔇');
+    bB = el('button', { onclick: (e) => { e.stopPropagation(); bgmOn = !soundPlaying(); storageSet('tt_bgm', bgmOn ? '1' : '0'); if (bgmOn) playBgm(); else { if (bgm) bgm.pause(); if (synthAC) synthAC.suspend().catch(() => {}); } updSndBar(); } }, '🔇');
     barEl.append(bB);
     $('#app').append(barEl);
     updSndBar();
   }
   buildSndBar();
-  document.addEventListener('pointerdown', function firstSound() {
+  function unlockSound(e) {
+    // 音乐按钮自行处理开关，避免捕获阶段先开声、点击阶段又关闭。
+    if (e.target?.closest?.('#sndbar, #sndhint') || soundPlaying()) return;
+    if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return;
     playBgm();
-  }, { capture: true });
-  // 进页 4 秒还没声音：给一条可点击提示，点一下强制开声（含静音偏好被误存的情况）
-  setTimeout(() => { if (bgmOn !== null && (!bgm || bgm.paused) && !bgmFailed && !document.hidden) {
-    hintEl = el('div', { id: 'sndhint', onclick: (e) => { e.stopPropagation(); bgmOn = true; localStorage.setItem('tt_bgm', '1'); playBgm(); if (hintEl) { hintEl.remove(); hintEl = null; } updSndBar(); } }, '点一下任意位置开启声音');
+  }
+  // 手机浏览器用 touchend/click 才能可靠获得音频播放权限。
+  for (const event of ['click', 'touchend', 'keydown']) document.addEventListener(event, unlockSound, { capture: true, passive: true });
+  setInterval(() => {
+    updSndBar();
+    if (!bgmOn || soundPlaying() || hintEl || document.hidden || window.TaitaiPlatform?.paused) return;
+    hintEl = el('button', { id: 'sndhint', type: 'button', onclick: (e) => { e.stopPropagation(); bgmOn = true; storageSet('tt_bgm', '1'); playBgm(); updSndBar(); } }, '点击这里开启背景音乐');
     $('#app').append(hintEl);
-  } }, 4000);
-  setInterval(() => { if (bgm && !bgm.paused && hintEl) { hintEl.remove(); hintEl = null; } }, 1000);
-  document.addEventListener('visibilitychange', () => { if (!bgm) return; if (document.hidden) bgm.pause(); else if (bgmOn) bgm.play().catch(() => {}); });
+  }, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.TaitaiRuntime.pauseAudio();
+    else window.TaitaiRuntime.resumeAudio();
+  });
+  window.TaitaiRuntime = {
+    getAudioState() { return { enabled: bgmOn, playing: soundPlaying(), source: bgm?.currentSrc || bgm?.src || (bgmFailed ? 'synth' : null), currentTime: bgm?.currentTime || synthAC?.currentTime || 0, error: bgm?.error?.message || null }; },
+    async pauseAudio() {
+      if (bgm) bgm.pause();
+      if (synthAC && synthAC.state === 'running') await synthAC.suspend();
+    },
+    async resumeAudio() {
+      if (bgmOn && !window.TaitaiPlatform?.paused && !document.hidden) playBgm();
+    },
+  };
 
   window.addEventListener('error', (e) => { (window.__errors = window.__errors || []).push(String(e.message)); });
   window.addEventListener('unhandledrejection', (e) => { (window.__errors = window.__errors || []).push(String(e.reason)); });
